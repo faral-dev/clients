@@ -1,0 +1,91 @@
+/* Geometry comes only from the imported section, never from page numbers or content. */
+.tiptap.with-doc-sections {
+	width: max-content !important;
+	max-width: none;
+	padding: 0 !important;
+	border: 0 !important;
+	background: transparent !important;
+	box-shadow: none !important;
+}
+.with-doc-sections > [data-rm-pagination],
+.with-doc-sections > .rm-first-page-header {
+	display: none !important;
+}
+.doc-section {
+	position: relative;
+	box-sizing: border-box;
+	width: var(--section-width);
+	margin: 0 auto 16px;
+	padding: var(--section-top) var(--section-right) var(--section-bottom) var(--section-left);
+}
+.doc-section-content {
+	position: relative;
+	column-fill: auto;
+	column-wrap: wrap;
+	overflow-wrap: break-word;
+}
+.doc-section-content > :first-child {
+	margin-top: 0;
+}
+.doc-section-pages {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.doc-section-page {
+	position: absolute;
+	box-sizing: border-box;
+	width: var(--section-width);
+	height: var(--section-height);
+	background: white;
+	box-shadow: 0 1px 3px #0003;
+}
+[data-theme='dark'] .doc-section-page {
+	background: var(--color-bg-primary);
+}
+.doc-section-footer {
+	position: absolute;
+	bottom: calc(var(--section-bottom) / 2);
+	right: var(--section-right);
+	font-size: 12px;
+}
+.docs-editor .tiptap .doc-section-content div[data-page-break] {
+	break-after: column;
+	margin: 0;
+	border: 0;
+	height: 0;
+}
+@supports not (column-wrap: wrap) {
+	.with-doc-sections::before {
+		content: 'Section pagination requires Chrome or Edge 145 or later. Section metadata is preserved.';
+		display: block;
+		padding: 12px;
+		background: #fff3cd;
+		color: #332701;
+	}
+}
+@media print {
+	.doc-section {
+		break-before: page;
+	}
+	.doc-section-page {
+		box-shadow: none;
+	}
+}
+/* The legacy float paginator caps tables at 300px; section fragmentation must see all rows. */
+.docs-editor .with-doc-sections table,
+.docs-editor .with-doc-sections table.table-plus,
+.docs-editor .with-doc-sections table td,
+.docs-editor .with-doc-sections table th,
+.docs-editor .with-doc-sections .table-row-group {
+	max-height: none !important;
+	overflow: visible !important;
+}
+.docs-editor .with-doc-sections table tbody {
+	max-height: none !important;
+	overflow: visible !important;
+}
+.docs-editor .with-doc-sections table tr td,
+.docs-editor .with-doc-sections table tr th {
+	word-break: normal;
+}

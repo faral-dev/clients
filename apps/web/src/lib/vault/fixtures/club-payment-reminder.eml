@@ -1,0 +1,61 @@
+Return-Path: <bounce@notify.example.test>
+Received: from mta.notify.example.test (mta.notify.example.test [192.0.2.25])
+	by mx.example.org with ESMTPS id 4Bx7kQ2mZpz1
+	for <member@example.org>; Wed, 29 Apr 2026 10:20:35 +0000 (UTC)
+Date: Wed, 29 Apr 2026 10:20:35 +0000
+From: Riverside Judo Club <club@notify.example.test>
+To: member@example.org
+Message-ID: <payment-reminder-0001@notify.example.test>
+Subject: Your membership fee for the spring term
+MIME-Version: 1.0
+X-Mailer-Pool: transactional-2
+Content-Type: multipart/alternative;
+	boundary=mk3-0f6c1d2e3a4b5c6d7e8f9a0b1c2d3e4f; charset=UTF-8
+
+--mk3-0f6c1d2e3a4b5c6d7e8f9a0b1c2d3e4f
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+Dear member,
+
+The spring term of Riverside Judo Club starts on 4 May. We are happy to off=
+er you the training schedule for the new term, and we ask you to pay the mem=
+bership fee of =E2=82=AC 85,00 before 15 May.
+
+Pay on the payment page: https://pay.example.test/code/en/QX-12-AB-34-CD
+
+You can also pay by bank transfer. Use the reference on the payment page so=
+ that we can match your payment.
+
+Long link to the schedule: http=
+s://club.example.test/schedule/spring-term/beginners-and-advanced-groups
+
+Kind regards,
+The membership team
+
+--mk3-0f6c1d2e3a4b5c6d7e8f9a0b1c2d3e4f
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+<!DOCTYPE html>
+<html><head><meta http-equiv=3D"Content-Type" content=3D"text/html; char=
+set=3DUTF-8"></head>
+<body style=3D"margin:0;padding:0">
+<table width=3D"100%" cellpadding=3D"0" cellspacing=3D"0" border=3D"0">
+<tr><td align=3D"center">
+<table width=3D"600" cellpadding=3D"16" cellspacing=3D"0" border=3D"0">
+<tr><td><h1 style=3D"font-size:20px">Riverside Judo Club</h1></td></tr>
+<tr><td><p>Dear member,</p>
+<p>The spring term starts on 4 May. We are happy to offer you the training =
+schedule for the new term, and we ask you to pay the membership fee of =E2=
+=82=AC 85,00 before 15 May.</p></td></tr>
+<tr><td><a href=3D"https://pay.example.test/code/en/QX-12-AB-34-CD" style=
+=3D"background:#2b6cb0;color:#ffffff;padding:10px 16px">Open the payment =
+page</a></td></tr>
+<tr><td><p>Kind regards,<br>The membership team</p></td></tr>
+</table>
+</td></tr>
+</table>
+</body></html>
+
+--mk3-0f6c1d2e3a4b5c6d7e8f9a0b1c2d3e4f--

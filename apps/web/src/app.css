@@ -1,0 +1,454 @@
+@import 'tailwindcss';
+
+/* ── Fonts ── */
+
+@font-face {
+	font-family: 'Switzer';
+	src: url('/fonts/switzer-regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Switzer';
+	src: url('/fonts/switzer-medium.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Switzer';
+	src: url('/fonts/switzer-semibold.woff2') format('woff2');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Switzer';
+	src: url('/fonts/switzer-bold.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'JetBrains Mono';
+	src: url('/fonts/jetbrains-mono-regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* ── Light theme (default) ── */
+
+:root {
+	/* Surfaces */
+	--color-bg-primary: #ffffff;
+	--color-bg-secondary: #f7f8fa;
+	--color-bg-tertiary: #eef0f4;
+	--color-bg-elevated: #ffffff;
+	--color-bg-overlay: rgba(0, 0, 0, 0.4);
+	--color-row-hover: rgba(0, 0, 0, 0.035);
+
+	/* Pane backgrounds */
+	--color-pane-rail: #dfe2e8;
+	--color-pane-sidebar: #f4f5f7;
+	--color-pane-list: #f6f8fa;
+	--color-pane-reader: #ffffff;
+
+	/* Text */
+	--color-text-primary: #111827;
+	--color-text-secondary: #6b7280;
+	--color-text-tertiary: #9ca3af;
+	--color-text-inverse: #ffffff;
+
+	/* Borders */
+	--color-border-primary: #e5e7eb;
+	--color-border-secondary: #f3f4f6;
+	--color-border-focus: #6251ff;
+	--color-checkbox-border: #b0b5c0;
+	--color-subrow-border: rgba(98, 81, 255, 0.15);
+
+	/* Brand / Accent */
+	--color-accent: #6251ff;
+	/* The accent is the main violet of the Faral mark (docs/brand/style-guide.md). */
+	/* The wordmark next to the mark: equal to the accent here, lighter in the dark theme. */
+	--color-brand: #6251ff;
+	--color-accent-hover: #5141e8;
+	--color-accent-subtle: rgba(98, 81, 255, 0.12);
+	--color-accent-muted: rgba(98, 81, 255, 0.18);
+	--color-accent-selection: rgba(98, 81, 255, 0.06);
+	--color-accent-selection-border: rgba(98, 81, 255, 0.3);
+
+	/* Semantic */
+	--color-danger: #ef4444;
+	--color-danger-subtle: rgba(239, 68, 68, 0.08);
+	/* Post-quantum encryption (ML-KEM): the purple shield. Ordinary PGP is the green lock. */
+	--color-post-quantum: #7c3aed;
+	--color-success: #10b981;
+	--color-success-subtle: rgba(16, 185, 129, 0.08);
+	--color-warning: #f59e0b;
+	--color-warning-subtle: rgba(245, 158, 11, 0.08);
+
+	/* Shadows */
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+	--shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
+	--shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+	--shadow-dropdown: 0 4px 16px rgba(0, 0, 0, 0.1);
+
+	/* Radii */
+	--radius-sm: 2px;
+	--radius-md: 2px;
+	--radius-lg: 2px;
+	--radius-xl: 2px;
+	--radius-full: 9999px;
+
+	/* Transitions */
+	--transition-fast: 80ms ease;
+	--transition-normal: 150ms ease;
+	--transition-slow: 250ms ease;
+
+	/* Density */
+	--density-row-height: 44px;
+	--density-subrow-height: 38px;
+	--density-subrow-indent: 26px;
+	--density-sidebar-width: 280px;
+	--density-calendar-sidebar-width: 280px;
+	--density-sidebar-collapsed: 56px;
+	--density-topbar-height: 48px;
+
+	/* Typography */
+	--font-sans: 'Switzer', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+}
+
+/* ── Dark theme ── */
+
+[data-theme='dark'] {
+	--color-bg-primary: #0c0e14;
+	--color-bg-secondary: #13161e;
+	--color-bg-tertiary: #1c2030;
+	--color-bg-elevated: #1a1e2c;
+	--color-bg-overlay: rgba(0, 0, 0, 0.6);
+	--color-row-hover: rgba(255, 255, 255, 0.04);
+
+	--color-pane-rail: #0e1015;
+	--color-pane-sidebar: #1a1d24;
+	--color-pane-list: #13161d;
+	--color-pane-reader: #1a1d26;
+
+	--color-text-primary: #e8eaf0;
+	--color-text-secondary: #8b90a0;
+	--color-text-tertiary: #5c6070;
+	--color-text-inverse: #111827;
+
+	--color-border-primary: #252938;
+	--color-border-secondary: #1c2030;
+	--color-border-focus: #8e8aff;
+	--color-checkbox-border: #454a5e;
+	--color-subrow-border: rgba(142, 138, 255, 0.15);
+
+	--color-accent: #8e8aff;
+	--color-brand: #aaa5ff;
+	--color-accent-hover: #a8a5ff;
+	--color-accent-subtle: rgba(142, 138, 255, 0.12);
+	--color-accent-muted: rgba(142, 138, 255, 0.18);
+	--color-accent-selection: rgba(142, 138, 255, 0.06);
+	--color-accent-selection-border: rgba(142, 138, 255, 0.3);
+
+	--color-danger: #f87171;
+	--color-danger-subtle: rgba(248, 113, 113, 0.1);
+	--color-post-quantum: #c084fc;
+	--color-success: #34d399;
+	--color-success-subtle: rgba(52, 211, 153, 0.1);
+	--color-warning: #fbbf24;
+	--color-warning-subtle: rgba(251, 191, 36, 0.1);
+
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+	--shadow-md: 0 2px 8px rgba(0, 0, 0, 0.3);
+	--shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+	--shadow-dropdown: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* ── Density modes ── */
+
+[data-density='comfortable'] {
+	--density-row-height: 64px;
+	--density-subrow-height: 52px;
+	--density-subrow-indent: 26px;
+}
+
+[data-density='compact'] {
+	--density-row-height: 32px;
+	--density-subrow-height: 28px;
+	--density-subrow-indent: 25px;
+}
+
+/* ── Mobile breakpoints ── */
+
+@media (max-width: 768px) {
+	:root,
+	[data-theme='dark'] {
+		--density-sidebar-width: 0px;
+		--density-sidebar-collapsed: 0px;
+		--density-calendar-sidebar-width: 0px;
+		--mobile-bottom-bar-height: 56px;
+
+		/* Mobile touch targets (Apple HIG) */
+		--mobile-touch-target: 44px;
+		--mobile-touch-target-sm: 36px;
+		--mobile-icon-size: 20px;
+		--mobile-menu-item-height: 44px;
+		--mobile-bottom-sheet-radius: 16px;
+	}
+
+	/* Touch-friendly menu items */
+	[role='menuitem'],
+	.dropdown-item {
+		min-height: var(--mobile-touch-target);
+		padding: 10px 16px;
+	}
+}
+
+/* ── Base styles ── */
+
+html {
+	overflow-x: hidden;
+}
+
+body {
+	overflow-x: hidden;
+	max-width: 100vw;
+	width: 100%;
+}
+
+body {
+	font-family: var(--font-sans);
+	background-color: var(--color-bg-primary);
+	color: var(--color-text-primary);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+/* Prevent bright border flash — all borders use theme color by default */
+*,
+*::before,
+*::after {
+	border-color: var(--color-border-primary);
+}
+
+/* ── Global interactive transitions ── */
+
+button,
+a,
+input {
+	transition:
+		background-color 80ms ease,
+		color 80ms ease,
+		border-color 80ms ease,
+		box-shadow 80ms ease,
+		opacity 80ms ease;
+}
+
+/* Sidebar folder hover */
+.folder-item:hover {
+	background-color: var(--color-bg-tertiary) !important;
+	border-radius: var(--radius-md);
+}
+
+/* Email body styling */
+.email-body {
+	font-family: var(--font-sans);
+	font-size: 14px;
+	line-height: 1.65;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
+}
+
+.email-body p {
+	margin-bottom: 0.75em;
+}
+
+.email-body > div + div {
+	margin-top: 0.5em;
+}
+
+.email-body a {
+	color: var(--color-accent);
+	text-decoration: none;
+}
+
+.email-body a:hover {
+	text-decoration: underline;
+}
+
+.email-body code,
+.email-body pre {
+	font-family: var(--font-mono);
+	font-size: 13px;
+	background-color: var(--color-bg-tertiary);
+	border-radius: var(--radius-sm);
+}
+
+.email-body code {
+	padding: 1px 4px;
+}
+
+.email-body pre {
+	padding: 12px 16px;
+	overflow-x: auto;
+}
+
+.email-body ol,
+.email-body ul {
+	margin-top: 0.5em;
+	margin-bottom: 0.75em;
+	padding-left: 1.5em;
+}
+
+.email-body ol {
+	list-style-type: decimal;
+}
+
+.email-body ul {
+	list-style-type: disc;
+}
+
+.email-body li {
+	margin-bottom: 0.25em;
+}
+
+.email-body blockquote {
+	border-left: 2px solid var(--color-border-primary);
+	padding-left: 12px;
+	margin-left: 0;
+	color: var(--color-text-secondary);
+}
+
+.email-body img {
+	max-width: 100%;
+	height: auto;
+}
+
+/* "More" menu item hover */
+.more-menu button:hover {
+	background-color: var(--color-bg-tertiary);
+}
+
+/* Action toolbar button hover */
+.action-btn:hover {
+	background-color: var(--color-bg-tertiary);
+	color: var(--color-text-primary) !important;
+}
+
+/* Quick action button hover */
+.quick-action:hover {
+	background-color: var(--color-bg-tertiary);
+	color: var(--color-text-primary) !important;
+}
+
+/* ── Animations ── */
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes slideInRight {
+	from {
+		opacity: 0;
+		transform: translateX(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes slideUp {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes pulse {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.4;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* ── Scrollbar ── */
+
+::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+
+@media (max-width: 768px) {
+	::-webkit-scrollbar {
+		width: 0px;
+		height: 0px;
+	}
+}
+
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--color-border-primary);
+	border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--color-text-tertiary);
+}
+
+/* ── Emoji picker theme ── */
+
+emoji-picker {
+	--background: var(--color-bg-elevated);
+	--border-color: var(--color-border-primary);
+	--indicator-color: var(--color-accent);
+	--input-border-color: var(--color-border-primary);
+	--input-font-color: var(--color-text-primary);
+	--input-placeholder-color: var(--color-text-tertiary);
+	--outline-color: var(--color-border-focus);
+	--category-font-color: var(--color-text-secondary);
+	--button-active-background: var(--color-accent-subtle);
+	--button-hover-background: var(--color-bg-tertiary);
+	--skin-tone-border-radius: 4px;
+	border-radius: var(--radius-md);
+	border: 1px solid var(--color-border-primary);
+	box-shadow: var(--shadow-dropdown);
+}
+
+[data-theme='dark'] emoji-picker {
+	--background: var(--color-bg-elevated);
+	--emoji-padding: 6px;
+}

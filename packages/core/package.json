@@ -1,0 +1,22 @@
+{
+  "name": "@faral/core",
+  "private": true,
+  "version": "0.1.0",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./date": "./src/date.ts",
+    "./sanitize": "./src/sanitize.ts",
+    "./api-types": "./src/api-types.ts"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@faral/i18n": "file:../i18n"
+  }
+}

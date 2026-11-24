@@ -1,0 +1,571 @@
+@import 'tailwindcss';
+
+/* ── Fonts ── */
+
+@font-face {
+	font-family: 'Switzer';
+	src: url('/fonts/switzer-regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Switzer';
+	src: url('/fonts/switzer-medium.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Switzer';
+	src: url('/fonts/switzer-semibold.woff2') format('woff2');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Switzer';
+	src: url('/fonts/switzer-bold.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'JetBrains Mono';
+	src: url('/fonts/jetbrains-mono-regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* ── Light theme (default) ── */
+
+:root {
+	/* Surfaces */
+	--color-bg-primary: #ffffff;
+	--color-bg-secondary: #f7f8fa;
+	--color-bg-tertiary: #eef0f4;
+	--color-bg-elevated: #ffffff;
+	--color-bg-overlay: rgba(0, 0, 0, 0.4);
+	--color-row-hover: rgba(0, 0, 0, 0.035);
+
+	/* Pane backgrounds */
+	--color-pane-rail: #dfe2e8;
+	--color-pane-sidebar: #f4f5f7;
+	--color-pane-list: #f6f8fa;
+	--color-pane-reader: #ffffff;
+
+	/* Text */
+	--color-text-primary: #111827;
+	--color-text-secondary: #6b7280;
+	--color-text-tertiary: #9ca3af;
+	--color-text-inverse: #ffffff;
+
+	/* Borders */
+	--color-border-primary: #e5e7eb;
+	--color-border-secondary: #f3f4f6;
+	--color-border-focus: #6251ff;
+	--color-checkbox-border: #b0b5c0;
+	--color-subrow-border: rgba(98, 81, 255, 0.15);
+
+	/* Brand / Accent */
+	--color-accent: #6251ff;
+	/* The accent is the main violet of the Faral mark (docs/brand/style-guide.md). */
+	/* The wordmark next to the mark: equal to the accent here, lighter in the dark theme. */
+	--color-brand: #6251ff;
+	--color-accent-hover: #5141e8;
+	--color-accent-subtle: rgba(98, 81, 255, 0.12);
+	--color-accent-muted: rgba(98, 81, 255, 0.18);
+	--color-accent-selection: rgba(98, 81, 255, 0.06);
+	--color-accent-selection-border: rgba(98, 81, 255, 0.3);
+
+	/* Semantic */
+	--color-danger: #ef4444;
+	--color-danger-subtle: rgba(239, 68, 68, 0.08);
+	--color-success: #10b981;
+	--color-success-subtle: rgba(16, 185, 129, 0.08);
+	--color-warning: #f59e0b;
+	--color-warning-subtle: rgba(245, 158, 11, 0.08);
+
+	/* Shadows */
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+	--shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
+	--shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+	--shadow-dropdown: 0 4px 16px rgba(0, 0, 0, 0.1);
+
+	/* Radii */
+	--radius-sm: 2px;
+	--radius-md: 2px;
+	--radius-lg: 2px;
+	--radius-xl: 2px;
+	--radius-full: 9999px;
+
+	/* Transitions */
+	--transition-fast: 80ms ease;
+	--transition-normal: 150ms ease;
+	--transition-slow: 250ms ease;
+
+	/* Density */
+	--density-row-height: 44px;
+	--density-subrow-height: 38px;
+	--density-subrow-indent: 26px;
+	--density-sidebar-width: 280px;
+	--density-calendar-sidebar-width: 280px;
+	--density-sidebar-collapsed: 56px;
+	--density-topbar-height: 48px;
+
+	/* Typography */
+	--font-sans: 'Switzer', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+}
+
+/* ── Dark theme ── */
+
+[data-theme='dark'] {
+	--color-bg-primary: #0c0e14;
+	--color-bg-secondary: #13161e;
+	--color-bg-tertiary: #1c2030;
+	--color-bg-elevated: #1a1e2c;
+	--color-bg-overlay: rgba(0, 0, 0, 0.6);
+	--color-row-hover: rgba(255, 255, 255, 0.04);
+
+	--color-pane-rail: #0e1015;
+	--color-pane-sidebar: #1a1d24;
+	--color-pane-list: #13161d;
+	--color-pane-reader: #1a1d26;
+
+	--color-text-primary: #e8eaf0;
+	--color-text-secondary: #8b90a0;
+	--color-text-tertiary: #5c6070;
+	--color-text-inverse: #111827;
+
+	--color-border-primary: #252938;
+	--color-border-secondary: #1c2030;
+	--color-border-focus: #8e8aff;
+	--color-checkbox-border: #454a5e;
+	--color-subrow-border: rgba(142, 138, 255, 0.15);
+
+	--color-accent: #8e8aff;
+	--color-brand: #aaa5ff;
+	--color-accent-hover: #a8a5ff;
+	--color-accent-subtle: rgba(142, 138, 255, 0.12);
+	--color-accent-muted: rgba(142, 138, 255, 0.18);
+	--color-accent-selection: rgba(142, 138, 255, 0.06);
+	--color-accent-selection-border: rgba(142, 138, 255, 0.3);
+
+	--color-danger: #f87171;
+	--color-danger-subtle: rgba(248, 113, 113, 0.1);
+	--color-success: #34d399;
+	--color-success-subtle: rgba(52, 211, 153, 0.1);
+	--color-warning: #fbbf24;
+	--color-warning-subtle: rgba(251, 191, 36, 0.1);
+
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+	--shadow-md: 0 2px 8px rgba(0, 0, 0, 0.3);
+	--shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+	--shadow-dropdown: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* ── Density modes ── */
+
+[data-density='comfortable'] {
+	--density-row-height: 64px;
+	--density-subrow-height: 52px;
+	--density-subrow-indent: 26px;
+}
+
+[data-density='compact'] {
+	--density-row-height: 32px;
+	--density-subrow-height: 28px;
+	--density-subrow-indent: 25px;
+}
+
+/* ── Mobile breakpoints ── */
+
+@media (max-width: 768px) {
+	:root,
+	[data-theme='dark'] {
+		--density-sidebar-width: 0px;
+		--density-sidebar-collapsed: 0px;
+		--density-calendar-sidebar-width: 0px;
+		--mobile-bottom-bar-height: 56px;
+
+		/* Mobile touch targets (Apple HIG) */
+		--mobile-touch-target: 44px;
+		--mobile-touch-target-sm: 36px;
+		--mobile-icon-size: 20px;
+		--mobile-menu-item-height: 44px;
+		--mobile-bottom-sheet-radius: 16px;
+	}
+
+	/* Touch-friendly menu items */
+	[role='menuitem'],
+	.dropdown-item {
+		min-height: var(--mobile-touch-target);
+		padding: 10px 16px;
+	}
+}
+
+/* ── Base styles ── */
+
+html {
+	overflow-x: hidden;
+}
+
+body {
+	overflow-x: hidden;
+	max-width: 100vw;
+	width: 100%;
+}
+
+body {
+	font-family: var(--font-sans);
+	background-color: var(--color-bg-primary);
+	color: var(--color-text-primary);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+/* Prevent bright border flash — all borders use theme color by default */
+*,
+*::before,
+*::after {
+	border-color: var(--color-border-primary);
+}
+
+/* ── Global interactive transitions ── */
+
+button,
+a,
+input {
+	transition:
+		background-color 80ms ease,
+		color 80ms ease,
+		border-color 80ms ease,
+		box-shadow 80ms ease,
+		opacity 80ms ease;
+}
+
+/* ── Animations ── */
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes slideInRight {
+	from {
+		opacity: 0;
+		transform: translateX(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes slideUp {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes pulse {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.4;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* ── Scrollbar ── */
+
+::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+
+@media (max-width: 768px) {
+	::-webkit-scrollbar {
+		width: 0px;
+		height: 0px;
+	}
+}
+
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--color-border-primary);
+	border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--color-text-tertiary);
+}
+
+/* ── Auth surfaces ──
+   The card, field and button styles shared by every unauthenticated page (sign-in, join).
+   They are global rather than scoped to one route because the join page previously carried
+   its own Tailwind greys and drifted visibly away from sign-in. The page chrome around them
+   lives in `$lib/components/AuthShell.svelte`. */
+
+.auth-card {
+	width: 100%;
+	padding: 32px 28px;
+	border-radius: var(--radius-md);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	background-color: var(--color-bg-elevated);
+	box-shadow:
+		0 8px 32px rgba(0, 0, 0, 0.4),
+		0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+[data-theme='light'] .auth-card {
+	border-color: var(--color-border-primary);
+	box-shadow:
+		0 8px 32px rgba(0, 0, 0, 0.1),
+		0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+.auth-card-title {
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--color-text-primary);
+	margin-bottom: 4px;
+}
+
+.auth-card-subtitle {
+	font-size: 13px;
+	color: var(--color-text-secondary);
+	margin-bottom: 20px;
+}
+
+/* ── Error banner ── */
+
+.auth-error {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	margin-bottom: 16px;
+	border-radius: var(--radius-sm);
+	background-color: var(--color-danger-subtle);
+	color: var(--color-danger);
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.auth-error-icon {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+}
+
+/* ── Status line (long-running client-side crypto) ── */
+
+.auth-status {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 12px;
+	font-size: 13px;
+	color: var(--color-text-secondary);
+}
+
+/* ── Fields ── */
+
+.auth-field {
+	margin-bottom: 16px;
+}
+
+.auth-field label {
+	display: block;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--color-text-secondary);
+	margin-bottom: 6px;
+}
+
+.auth-field input,
+.auth-field textarea {
+	width: 100%;
+	padding: 10px 12px;
+	font-size: 14px;
+	border-radius: var(--radius-sm);
+	border: 1px solid #2a2d42;
+	background-color: #12131f;
+	color: var(--color-text-primary);
+	outline: none;
+	transition:
+		border-color var(--transition-fast),
+		box-shadow var(--transition-fast);
+}
+
+.auth-field input::placeholder,
+.auth-field textarea::placeholder {
+	color: #4e5171;
+}
+
+.auth-field input:focus,
+.auth-field textarea:focus {
+	border-color: #6366f1;
+	box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.auth-field input:disabled {
+	opacity: 0.6;
+}
+
+.auth-field-hint {
+	margin-top: 6px;
+	font-size: 12px;
+	color: var(--color-text-tertiary);
+}
+
+/* The light theme restyles every kind of field. A textarea that is left out keeps the dark
+   colours above and shows as a black box (the recovery phrase on the forgot-password page). */
+[data-theme='light'] .auth-field input,
+[data-theme='light'] .auth-field textarea {
+	background-color: #f5f6fa;
+	border-color: #e0e2ea;
+}
+
+[data-theme='light'] .auth-field input::placeholder,
+[data-theme='light'] .auth-field textarea::placeholder {
+	color: #9b9fb5;
+}
+
+[data-theme='light'] .auth-field input:focus,
+[data-theme='light'] .auth-field textarea:focus {
+	border-color: var(--color-accent);
+	box-shadow: 0 0 0 3px var(--color-accent-subtle);
+}
+
+/* ── Submit button ── */
+
+.auth-submit {
+	width: 100%;
+	margin-top: 4px;
+	padding: 10px 16px;
+	font-size: 14px;
+	font-weight: 600;
+	border-radius: var(--radius-sm);
+	border: none;
+	background-color: #6366f1;
+	color: #fff;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	transition:
+		background-color var(--transition-fast),
+		box-shadow var(--transition-fast),
+		opacity var(--transition-fast);
+}
+
+.auth-submit:hover:not(:disabled) {
+	background-color: #7577f5;
+	box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+}
+
+/* Light theme: the button has the accent, the violet of the logo (docs/brand/style-guide.md). */
+[data-theme='light'] .auth-submit {
+	background-color: var(--color-accent);
+}
+
+[data-theme='light'] .auth-submit:hover:not(:disabled) {
+	background-color: var(--color-accent-hover);
+	box-shadow: 0 4px 16px var(--color-accent-selection-border);
+}
+
+[data-theme='light'] .auth-link:hover {
+	color: var(--color-accent);
+}
+
+.auth-submit:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+/* ── Secondary link row ── */
+
+.auth-link-row {
+	text-align: center;
+	margin-top: 16px;
+}
+
+.auth-link {
+	font-size: 13px;
+	color: var(--color-text-tertiary);
+	background: none;
+	border: none;
+	padding: 0;
+	cursor: pointer;
+	text-decoration: none;
+	transition: color var(--transition-fast);
+}
+
+.auth-link:hover {
+	color: #6366f1;
+}
+
+/* ── Spinners ── */
+
+.auth-spinner {
+	width: 16px;
+	height: 16px;
+	animation: spin 0.8s linear infinite;
+	flex-shrink: 0;
+}
+
+.auth-loading-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+	padding: 40px 0;
+}
+
+.auth-loading-spinner {
+	width: 32px;
+	height: 32px;
+	animation: spin 0.8s linear infinite;
+}
+
+.auth-loading-text {
+	font-size: 14px;
+	color: var(--color-text-tertiary);
+}
+
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}

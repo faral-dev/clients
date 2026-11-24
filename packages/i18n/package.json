@@ -1,0 +1,19 @@
+{
+  "name": "@faral/i18n",
+  "private": true,
+  "version": "0.1.0",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./LanguageProvider.svelte": "./src/LanguageProvider.svelte",
+    "./LanguageSetting.svelte": "./src/LanguageSetting.svelte",
+    "./RichMessage.svelte": "./src/RichMessage.svelte"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  },
+  "dependencies": {
+    "intl-messageformat": "^11.0.0"
+  }
+}

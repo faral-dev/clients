@@ -1,0 +1,57 @@
+{
+  "name": "faral-clients",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The Faral web clients: mail, calendar, contacts, Drive, Docs, sign-in and the organization admin portal",
+  "workspaces": [
+    "apps/admin",
+    "apps/login",
+    "apps/web",
+    "packages/core",
+    "packages/i18n",
+    "packages/keys",
+    "packages/ui"
+  ],
+  "scripts": {
+    "dev": "npm run dev:web",
+    "build": "npm run build:web",
+    "check": "npm run check:web",
+    "test": "npm run test:web",
+    "dev:web": "npm --workspace @faral/web run dev",
+    "build:web": "npm --workspace @faral/web run build",
+    "check:web": "npm --workspace @faral/web run check",
+    "test:web": "npm --workspace @faral/web run test",
+    "test:core": "npm --workspace @faral/core run test",
+    "test:keys": "npm --workspace @faral/keys run test",
+    "test:admin": "npm --workspace @faral/admin run test",
+    "test:login": "npm --workspace @faral/login run test",
+    "dev:admin": "npm --workspace @faral/admin run dev",
+    "build:admin": "npm --workspace @faral/admin run build",
+    "check:admin": "npm --workspace @faral/admin run check",
+    "dev:login": "npm --workspace @faral/login run dev",
+    "build:login": "npm --workspace @faral/login run build",
+    "check:login": "npm --workspace @faral/login run check",
+    "test:admin:coverage": "npm --workspace @faral/admin run test -- --coverage",
+    "test:frontend": "npm run test:web && npm run test:admin && npm run test:login && npm run test:core && npm run test:keys",
+    "lint": "eslint apps/web/src apps/login/src apps/admin/src packages/keys/src packages/core/src packages/ui/src",
+    "format": "prettier --write apps/web/src apps/login/src apps/admin/src packages/keys/src packages/core/src packages/ui/src",
+    "format:check": "prettier --check apps/web/src apps/login/src apps/admin/src packages/keys/src packages/core/src packages/ui/src"
+  },
+  "dependencies": {
+    "@scure/bip39": "^2.2.0",
+    "docx": "^9.6.1",
+    "openpgp": "npm:@protontech/openpgp@6.3.1",
+    "rrule": "^2.8.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@vitest/coverage-v8": "^4.1.12",
+    "eslint": "^9.39.5",
+    "eslint-plugin-svelte": "^3.24.1",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.1",
+    "prettier-plugin-svelte": "^3.5.2",
+    "typescript-eslint": "^8.72.2"
+  },
+  "license": "GPL-3.0-or-later"
+}

@@ -1,0 +1,46 @@
+{
+  "name": "@faral/keys",
+  "private": true,
+  "version": "0.1.0",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./keygen": "./src/keygen.ts",
+    "./recovery": "./src/recovery.ts",
+    "./passphrase": "./src/passphrase.ts",
+    "./wkd": "./src/wkd.ts",
+    "./utils": "./src/utils.ts",
+    "./handoff": "./src/handoff.ts",
+    "./srp": "./src/srp.ts",
+    "./wrap": "./src/wrap.ts",
+    "./account": "./src/account.ts",
+    "./certify": "./src/certify.ts",
+    "./trust": "./src/trust.ts",
+    "./org-admin-key": "./src/org-admin-key.ts",
+    "./post-quantum": "./src/post-quantum.ts",
+    "./trust-store": "./src/trust-store.ts",
+    "./safety-code": "./src/safety-code.ts",
+    "./prove": "./src/prove.ts"
+  },
+  "scripts": {
+    "test": "vitest run --testTimeout=30000",
+    "test:watch": "vitest",
+    "check": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@scure/bip39": "^2.2.0",
+    "argon2-browser": "^1.18.0",
+    "openpgp": "^6.3.0"
+  },
+  "devDependencies": {
+    "@scure/bip39": "^2.2.0",
+    "argon2-browser": "^1.18.0",
+    "openpgp": "npm:@protontech/openpgp@6.3.1",
+    "typescript": "^6.0.0",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@faral/i18n": "file:../i18n"
+  }
+}

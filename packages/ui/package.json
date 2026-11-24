@@ -1,0 +1,25 @@
+{
+  "name": "@faral/ui",
+  "private": true,
+  "version": "0.1.0",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    "./MnemonicReveal.svelte": "./src/MnemonicReveal.svelte",
+    "./ConfirmDialog.svelte": "./src/ConfirmDialog.svelte",
+    "./InputDialog.svelte": "./src/InputDialog.svelte",
+    "./KeyTrustNotice.svelte": "./src/KeyTrustNotice.svelte",
+    "./SafetyCode.svelte": "./src/SafetyCode.svelte",
+    "./FaralMark.svelte": "./src/FaralMark.svelte",
+    "./AISetting.svelte": "./src/AISetting.svelte",
+    "./Select.svelte": "./src/Select.svelte",
+    "./Combobox.svelte": "./src/Combobox.svelte"
+  },
+  "dependencies": {
+    "@faral/keys": "file:../keys",
+    "@faral/i18n": "file:../i18n"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "@faral/admin",
+  "private": true,
+  "version": "0.1.0",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --port 5174",
+    "build": "vite build",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^4.0.0",
+    "@sveltejs/kit": "^3.0.0",
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "@tailwindcss/vite": "^4.1.18",
+    "svelte": "^5.57.2",
+    "svelte-check": "^4.7.5",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^6.0.0",
+    "vite": "^8.0.12"
+  },
+  "dependencies": {
+    "@faral/core": "file:../../packages/core",
+    "@faral/i18n": "file:../../packages/i18n",
+    "@faral/keys": "file:../../packages/keys",
+    "@faral/ui": "file:../../packages/ui",
+    "argon2-browser": "^1.18.0",
+    "openpgp": "npm:@protontech/openpgp@6.3.1"
+  }
+}
