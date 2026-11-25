@@ -7,7 +7,6 @@
 	 * The invitation in a mail, as a card above the body: what, when, where, who, and the user's
 	 * answer. Answering adds the event to the user's own calendar (unless it is there already),
 	 * saves the answer, and lets the server send faral's reply to an organizer outside faral.
-	 * See docs/designs/mail-invites.md.
 	 */
 	import { onMount } from 'svelte';
 	import {

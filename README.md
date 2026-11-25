@@ -19,7 +19,7 @@ It does not hide everything, and this section says exactly what.
 | Contacts | Phone numbers, addresses, notes, dates, photos | The name, the mail addresses, the group names |
 | Drive | The content of a file | The names of files and folders, the type, the size, the labels, who a file is shared with |
 | Docs and Sheets | The content, the earlier versions, the images | The title and the names of versions |
-| Chat | Every message and file | The names of channels, the topic, who is a member, the reactions |
+| Chat | Every message | The names of channels, the topic, who is a member, the reactions |
 | Search | The index, which is built in the browser and stored encrypted | The text you type in a recipient field, to find a contact |
 | Mail filters | | The rules and the blocked senders: the server runs them when mail arrives |
 
@@ -32,9 +32,9 @@ a simpler reason: encrypting them is not built yet.
 
 The assistant is the one feature that works on readable text. What you ask it, the draft
 that is open, and the mail and events it reads to answer you are sent to the Faral server
-and to the provider of the language model (Mistral). It is off until you turn it on, and an
-organization can switch it off for everyone. The conversations that are stored afterwards
-are encrypted.
+and to the provider of the language model (Mistral). Nothing is sent until you use it. You
+can switch it off for yourself, and an organization can switch it off for everyone. The
+conversations that are stored afterwards are encrypted.
 
 ### Known limits
 
@@ -106,3 +106,6 @@ Foundation, either version 3 of the License, or (at your option) any later versi
 The sheet editor uses HyperFormula, which is licensed under GPL-3.0-only. The web client as
 a whole is therefore distributed under version 3 of the License. The full text is in
 `LICENSE`.
+
+The fonts in `apps/*/static/fonts` are not Faral's own work. Hanken Grotesk and JetBrains Mono
+are under the SIL Open Font License, version 1.1. The licence text of each is in that folder.

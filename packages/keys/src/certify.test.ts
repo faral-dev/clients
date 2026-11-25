@@ -369,7 +369,7 @@ describe('key certification', () => {
 		// A mailbox key is a Mail key: version 4, Ed25519, a classical and an ML-KEM subkey.
 		const resource = await generateMailKeyPair('Support', 'support@example.test');
 		// The mailbox's owner replaces its key twice. Each new key is signed for with the key
-		// before it, in the organization's words (docs/designs/mail-key-rollover.md). Those
+		// before it, in the organization's words. Those
 		// statements carry an Ed25519 signature: a mailbox key is what signs them.
 		const second = await generateMailKeyPair('Support', 'support@example.test');
 		const third = await generateMailKeyPair('Support', 'support@example.test');

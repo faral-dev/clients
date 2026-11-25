@@ -1,6 +1,5 @@
 /**
- * Handing the account's copy of a mailbox key to its current Mail key
- * (docs/designs/mail-key-rollover.md).
+ * Handing the account's copy of a mailbox key to its current Mail key.
  *
  * A member's copy of a mailbox key is encrypted to the Mail key of the member's own address.
  * After the account replaces that Mail key, a copy is still for the key it replaced. The

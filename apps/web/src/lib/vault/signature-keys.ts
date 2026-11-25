@@ -1,7 +1,7 @@
 /**
  * Which keys a message's signature is checked against.
  *
- * A person can replace their Mail key (docs/designs/mail-key-rollover.md). Mail they signed
+ * A person can replace their Mail key. Mail they signed
  * before that carries a signature of the key they had then, so the current key alone would
  * call a true signature unverified. The current key is tried first; when it does not confirm
  * the signature, the keys the address had before are added, each one vouched for by the

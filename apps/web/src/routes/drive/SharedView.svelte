@@ -26,8 +26,7 @@
 
 	// What other people in the organization shared with the caller: the shared files and folders,
 	// and inside a shared folder, what it holds. Everything here can be viewed and downloaded; in a
-	// folder shared with them to edit, they can also add, rename, move and trash
-	// (docs/architecture/README.md, Drive, "Editing what is shared").
+	// folder shared with them to edit, they can also add, rename, move and trash.
 
 	type Row = DriveItem & Partial<Pick<SharedNode, 'shared_by_email' | 'shared_at'>>;
 

@@ -3,6 +3,19 @@
 What changed in each release of the Faral web clients. Each release is one commit in this
 repository, with a tag of the same name. A security fix is described here after it is live.
 
+## v0.1.1 (2026-11-25)
+
+- **Font.** The apps use Hanken Grotesk in place of Switzer. Hanken Grotesk is under the SIL
+  Open Font License, which allows the font files in a public repository; the licence of
+  Switzer does not. The licence texts of Hanken Grotesk and JetBrains Mono are next to the
+  font files. The font menu of the mail composer names the new font.
+- **Comments.** Comments in the code no longer point to documents that are not in this
+  repository.
+- **README.** Chat encrypts every message. Chat has no file sharing, so the README no longer
+  says "and file". The README no longer says that the assistant is off until you turn it on:
+  it is available unless you or your organization switch it off, and nothing is sent until
+  you use it.
+
 ## v0.1.0 (2026-11-24)
 
 The first public release. This is what the clients do today. `README.md` says, for each

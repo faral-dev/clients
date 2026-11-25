@@ -57,7 +57,7 @@ export async function createPersonalMailboxKeyMaterial(opts: {
 	await checkPeerWrappingKey(opts.ownerEmail, opts.ownerMailPublicKey);
 
 	// A Mail key: a classical subkey for outside senders and an ML-KEM subkey for Faral's apps
-	// and mail server (docs/designs/post-quantum-mail.md).
+	// and mail server.
 	const { generateMailKeyPair } = await import('@faral/keys/post-quantum');
 	const { privateKeyArmor, publicKeyArmor: publicKey } = await generateMailKeyPair(
 		opts.name,

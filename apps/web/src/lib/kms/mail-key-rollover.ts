@@ -1,6 +1,6 @@
 import { translate as faralTranslate } from '@faral/i18n';
 /**
- * Replacing the account's Mail keys by new ones (docs/designs/mail-key-rollover.md).
+ * Replacing the account's Mail keys by new ones.
  *
  * This makes a new key for every address of the account: the main address and each alias.
  * The user asks for it in Settings.

@@ -3,8 +3,7 @@
  *
  * The mail viewer finds the `text/calendar` part of a decrypted message, parses it here, and shows
  * an invite card. Parsing happens in the browser on purpose: the message is end-to-end encrypted,
- * so the invite text must not be uploaded to the server to be read (see
- * docs/designs/mail-invites.md).
+ * so the invite text must not be uploaded to the server to be read.
  *
  * The parser reads only what the card needs. It accepts what Google, Outlook, Apple and Axigen
  * write: folded lines, quoted parameters (`TZID="Europe/Amsterdam"`), Windows zone names, UTC

@@ -1,6 +1,6 @@
 /**
- * Making and showing Drive links, on the owner's side (the Drive key tree in docs/architecture/README.md, phase 6;
- * the crypto is in link-crypto.ts). Everything a link holds is made here and sent wrapped: the
+ * Making and showing Drive links, on the owner's side (the crypto is in
+ * link-crypto.ts). Everything a link holds is made here and sent wrapped: the
  * link row (the node key under link_kek), recipient_kek (link_kek under the key the URL and
  * passphrase derive), and manager_kek and manager_secret (link_kek and the URL secret under the
  * node key), plus SHA-256 of the auth value. The URL secret and the passphrase never leave the

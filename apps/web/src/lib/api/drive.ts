@@ -315,7 +315,7 @@ export function removeLabelFromFile(
 
 // --- Sharing with members (key tree, phase 5) ---
 
-/** View and download, or also edit (docs/architecture/README.md, Drive, "Editing what is shared"). */
+/** View and download, or also edit. */
 export type SharePermission = 'view' | 'edit';
 
 /** Someone a node is shared with. */

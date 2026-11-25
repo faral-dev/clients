@@ -20,8 +20,7 @@ import {
 	rewrapToKey
 } from './post-quantum.js';
 
-// Post-quantum encryption for what is wrapped to the organization key (stage 4 of
-// docs/research/encryption-design-review.md). The OpenPGP library is Proton's fork of
+// Post-quantum encryption for what is wrapped to the organization key. The OpenPGP library is Proton's fork of
 // OpenPGP.js, which implements RFC 9980; upstream 6.x does not, and encrypts to the classical
 // subkey without an error.
 

@@ -22,7 +22,7 @@ export default defineConfig({
             // Script runs only from this origin or as an inline script SvelteKit hashed at build time:
             // injected markup cannot run script, and so cannot reach the keys this app holds. Argon2
             // and other WebAssembly need 'wasm-unsafe-eval'; no JavaScript eval is allowed. The other
-            // directives are left open for now (docs/backlog/security.md).
+            // directives are left open for now.
             csp: {
                 mode: 'hash',
                 directives: {

@@ -791,7 +791,7 @@
 		}
 	}
 
-	// A save refused because someone else saved in between (docs/architecture/README.md, Drive, "Editing what is shared").
+	// A save refused because someone else saved in between.
 	let resolving = $state(false);
 	let directoryNames = $state<Map<string, string>>(new Map());
 	const conflictWho = $derived.by(() => {

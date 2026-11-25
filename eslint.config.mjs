@@ -1,4 +1,4 @@
-// Lint for the client code that is published (docs/designs/client-publishing.md): web, login,
+// Lint for the client code that is published: web, login,
 // admin and the shared packages. Run with `npm run lint`.
 import js from '@eslint/js';
 import svelte from 'eslint-plugin-svelte';
@@ -43,7 +43,7 @@ export default ts.config(
 			// doesn't know (typescript-eslint's advice).
 			'no-undef': 'off',
 
-			// Debt, burned down in docs/backlog/frontend.md ("Lint debt"). Warnings, not errors, so the
+			// Debt that is being paid off. Warnings, not errors, so the
 			// lint runs clean while they are paid off.
 			'@typescript-eslint/no-explicit-any': 'warn',
 			'svelte/require-each-key': 'warn',

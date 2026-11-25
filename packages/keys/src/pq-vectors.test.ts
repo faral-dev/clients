@@ -1,6 +1,5 @@
 /**
- * Version 6 keys and post-quantum key statements
- * (docs/designs/openpgp-v6-and-pq-signatures.md).
+ * Version 6 keys and post-quantum key statements.
  *
  * `internal/kms/testdata/pq_signatures.json` holds one set per OpenPGP library in use: this one
  * (openpgpjs), the server's (go-crypto) and the mobile library (sequoia). Every library must

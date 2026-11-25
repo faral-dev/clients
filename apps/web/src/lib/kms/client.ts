@@ -137,7 +137,7 @@ export function rewrapResourceMemberKey(
 	});
 }
 
-// --- Key certification (docs/designs/key-certification.md) ---
+// --- Key certification ---
 
 export interface PublishedCertification {
 	purpose: string;

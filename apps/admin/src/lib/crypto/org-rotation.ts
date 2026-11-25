@@ -106,7 +106,7 @@ async function wrapTo(publicKeyArmor: string, privateKeyArmor: string): Promise<
 }
 
 /**
- * Proof before commit (docs/designs/key-history-and-rollback.md). A rotation replaces every
+ * Proof before commit. A rotation replaces every
  * copy that the old organization key could open. A copy that does not open with the new key
  * is a member or a mailbox that can no longer be recovered, and the rotation deletes the old
  * copies. So every new copy is opened again in this browser before anything is sent, and

@@ -541,18 +541,19 @@
 		Object.keys(recipientKeyMap).length > 0 &&
 			Object.values(recipientKeyMap).every((s) => s !== 'loading')
 	);
-	type FontOption = 'switzer' | 'arial' | 'helvetica' | 'georgia' | 'times' | 'courier';
+	type FontOption = 'hanken' | 'arial' | 'helvetica' | 'georgia' | 'times' | 'courier';
 	const FONT_OPTIONS: { value: FontOption; label: string }[] = [
-		{ value: 'switzer', label: 'Switzer' },
+		{ value: 'hanken', label: 'Hanken Grotesk' },
 		{ value: 'arial', label: 'Arial' },
 		{ value: 'helvetica', label: 'Helvetica' },
 		{ value: 'georgia', label: 'Georgia' },
 		{ value: 'times', label: 'Times New Roman' },
 		{ value: 'courier', label: 'Courier New' }
 	];
-	let selectedFont = $state<FontOption>('switzer');
+	let selectedFont = $state<FontOption>('hanken');
 	const FONT_FAMILY_MAP: Record<FontOption, string> = {
-		switzer: 'Switzer, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
+		hanken:
+			'Hanken Grotesk, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif',
 		arial: 'Arial, Helvetica, sans-serif',
 		helvetica: 'Helvetica, Arial, sans-serif',
 		georgia: 'Georgia, serif',

@@ -1,5 +1,5 @@
 /**
- * The key checks and statements of the join page (docs/designs/key-certification.md).
+ * The key checks and statements of the join page.
  *
  * A joining member encrypts their Master key to the organization key the invite names. That
  * is the first contact with the organization, so the check here cannot be stronger than

@@ -1,5 +1,5 @@
 /**
- * Drive key tree (the Drive key tree in docs/architecture/README.md): every file and folder has its own AES-256 key,
+ * Drive key tree: every file and folder has its own AES-256 key,
  * the node key. A folder's key wraps its children's keys; the owner's tree root key
  * (`drive-tree:<user id>` in KMS, wrapped under the account root) wraps the keys of top-level items.
  * The server stores every node key only wrapped, as tree rows, and never sees one.
@@ -642,7 +642,7 @@ export interface BuiltRotation {
 }
 
 /**
- * Build a rotation of a subtree (docs/architecture/README.md, Drive, "Unsharing and rotation"): every keyed folder
+ * Build a rotation of a subtree: every keyed folder
  * and document gets a new key at the next version, wrapped under its parent's new key (the root of
  * the subtree under `rootAt`: where it stays, or where it goes). Documents keep their old key as a
  * successor row, so their history stays readable. Every other keyed node under a rotated folder

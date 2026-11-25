@@ -1,5 +1,5 @@
 /**
- * The public side of a Drive link (the Drive key tree in docs/architecture/README.md, phase 6): no account, no
+ * The public side of a Drive link: no account, no
  * session. The URL fragment's secret (and the passphrase) derive recipient_key and the auth value;
  * the auth value goes with every request (X-Link-Auth); recipient_key opens link_kek, which opens
  * the link's row on the linked node, and from there the tree rows open everything below it.

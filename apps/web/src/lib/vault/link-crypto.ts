@@ -1,5 +1,5 @@
 /**
- * Drive link crypto (docs/architecture/README.md, Drive, "External links"), shared by the owner's
+ * Drive link crypto, shared by the owner's
  * client and the public viewer. No session behind it.
  *
  *   https://<host>/s/<link id>#<secret: 32 random bytes, base64url>

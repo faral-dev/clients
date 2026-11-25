@@ -1,6 +1,6 @@
 /**
- * Publishing this account's Master public key and certifications of its own keys
- * (docs/designs/key-certification.md), so that other people's clients can tell a key this
+ * Publishing this account's Master public key and certifications of its own keys,
+ * so that other people's clients can tell a key this
  * account made from one the server made.
  *
  * Only keys this session opened itself are certified, and the certified public key is derived

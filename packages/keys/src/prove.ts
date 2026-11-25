@@ -1,7 +1,5 @@
 /**
- * Proof before commit: a client shows that a new wrapped key opens before it sends it
- * (docs/designs/key-history-and-rollback.md, "A client check before the server accepts a new
- * wrap").
+ * Proof before commit: a client shows that a new wrapped key opens before it sends it.
  *
  * A wrapped key that does not open is lost data: the server cannot open it, and after the
  * write the client holds nothing else. So each check here does what the NEXT reader will do,

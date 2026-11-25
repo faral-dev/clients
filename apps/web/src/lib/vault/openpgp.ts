@@ -51,7 +51,7 @@ export async function encryptMessage(opts: {
 		message,
 		encryptionKeys: opts.encryptionKeys,
 		// One ML-KEM recipient packet for a key that has the subkey; a key without it gets a
-		// classical one (docs/designs/post-quantum-mail.md).
+		// classical one.
 		encryptionKeyIDs: postQuantumEncryptionKeyIDs(opts.encryptionKeys),
 		signingKeys: opts.signingKey,
 		format: 'armored'
@@ -341,7 +341,7 @@ export async function encryptMIMEMessage(opts: {
 		message,
 		encryptionKeys: opts.encryptionKeys,
 		// One ML-KEM recipient packet for a key that has the subkey; a key without it gets a
-		// classical one (docs/designs/post-quantum-mail.md).
+		// classical one.
 		encryptionKeyIDs: postQuantumEncryptionKeyIDs(opts.encryptionKeys),
 		signingKeys: opts.signingKey,
 		format: 'armored'

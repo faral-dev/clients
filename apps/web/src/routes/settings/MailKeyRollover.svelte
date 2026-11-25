@@ -1,6 +1,5 @@
 <!--
-	Settings, Security: replace the account's mail keys by new ones
-	(docs/designs/mail-key-rollover.md). The work is in $lib/kms/mail-key-rollover.ts; this
+	Settings, Security: replace the account's mail keys by new ones. The work is in $lib/kms/mail-key-rollover.ts; this
 	card asks first, with the app's own dialog, and says what happened.
 -->
 <script lang="ts">

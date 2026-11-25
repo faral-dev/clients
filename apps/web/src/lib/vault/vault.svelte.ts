@@ -97,7 +97,7 @@ let contentPrivateKey = $state<PrivateKey | null>(null);
 let contentPublicKey = $state<Key | null>(null);
 let mailPrivateKeys = $state<Map<string, PrivateKey>>(new Map());
 // Mail keys the account replaced by a new one. They are not used to encrypt or sign; they
-// open mail that arrived while they were current (docs/designs/mail-key-rollover.md).
+// open mail that arrived while they were current.
 let retiredMailKeys = $state<PrivateKey[]>([]);
 
 async function restoreFromKeyring(): Promise<boolean> {

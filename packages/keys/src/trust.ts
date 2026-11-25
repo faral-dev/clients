@@ -1,6 +1,6 @@
 import { translate as faralTranslate } from '@faral/i18n';
 /**
- * Checking another person's key before encrypting to it (docs/designs/key-certification.md).
+ * Checking another person's key before encrypting to it.
  *
  * The server hands out public keys. Without a check, a server (or anyone who can write the
  * key database) can hand out a key of its own and read what is encrypted to it. An account

@@ -1,5 +1,4 @@
-// The shared search snapshot of one shared mailbox (docs/designs/shared-mailbox-search.md,
-// Phase 3).
+// The shared search snapshot of one shared mailbox.
 //
 // One snapshot per mailbox is stored on the server and shared by every member who can read the
 // mailbox. It is a portable document set, not a serialized MiniSearch index: each platform builds

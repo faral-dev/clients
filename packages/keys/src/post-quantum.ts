@@ -27,8 +27,8 @@ export interface PostQuantumKeypair {
 /**
  * A new OpenPGP version 6 key: an ML-DSA-65 with Ed25519 primary (signing, algorithm 30) and
  * one ML-KEM-768 with X25519 subkey (encryption). Both halves of each pair must be broken to
- * forge a signature or to read a message. Only Faral's own apps read such a key: GnuPG cannot
- * (docs/designs/openpgp-v6-and-pq-signatures.md), so a published Mail key is not made this way.
+ * forge a signature or to read a message. Only Faral's own apps read such a key: GnuPG cannot,
+ * so a published Mail key is not made this way.
  */
 export async function generatePostQuantumKeyPair(
 	name: string,

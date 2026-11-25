@@ -604,7 +604,7 @@ export const driveStore = {
 		await driveApi.setMemberPermission(id, memberId, permission);
 	},
 
-	// --- Editing in a folder shared with the caller (docs/architecture/README.md, Drive, "Editing what is shared") ---
+	// --- Editing in a folder shared with the caller ---
 	// The shared folder in view is the last of sharedPath. Each action goes through the same
 	// paths as in the caller's own Drive; the server acts as the folder's owner.
 

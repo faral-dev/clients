@@ -110,8 +110,7 @@
 	// and whether Stalwart rejects a duplicate for the same selector is not verified against a
 	// running server — so an admin clicking it twice could quietly accumulate signatures. Rotating
 	// a DKIM key is the operation actually worth having, and it is a different one: it mints a new
-	// key, changes the DNS record and requires re-verification. See
-	// docs/designs/dkim-key-rotation.md.
+	// key, changes the DNS record and requires re-verification.
 	async function activate() {
 		if (!selectedDomain) return;
 		activating = true;

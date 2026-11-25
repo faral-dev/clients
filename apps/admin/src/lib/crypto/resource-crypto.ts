@@ -124,8 +124,8 @@ export async function createResourceKeyMaterial(
 		format: 'armored'
 	});
 	// A mailbox's key is a Mail key: it keeps the classical subkey for outside senders and
-	// gets an ML-KEM subkey, which Faral's apps and mail server use
-	// (docs/designs/post-quantum-mail.md). A calendar's key was made with ML-KEM only, above.
+	// gets an ML-KEM subkey, which Faral's apps and mail server use.
+	// A calendar's key was made with ML-KEM only, above.
 	const { privateKey, publicKey } = address
 		? await mailKeyWithBothSubkeys(generated.privateKey)
 		: generated;

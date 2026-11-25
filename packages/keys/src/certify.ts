@@ -9,7 +9,7 @@
  *
  * The certification is an OpenPGP signed message (binary, inline signature) whose content is
  * the JSON statement. The verifier parses the bytes that were signed, so no canonical form is
- * needed. Design: docs/designs/key-certification.md.
+ * needed.
  */
 
 // openpgp is loaded on first use, not at import: an app that only imports this module (for

@@ -3,7 +3,7 @@
  *
  * The private key arrives from the server, wrapped to the member. A server knows every
  * member's public key, so it could wrap a key of its own and serve that. The organization
- * signs a statement about each resource key (design: docs/designs/resource-key-check.md); a
+ * signs a statement about each resource key; a
  * key without one that verifies is refused. There is no fallback.
  *
  * Only the current key is checked: it is the one content is encrypted to. An older version is

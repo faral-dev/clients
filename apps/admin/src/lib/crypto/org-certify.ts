@@ -1,6 +1,6 @@
 import { translate as faralTranslate } from '@faral/i18n';
 /**
- * Vouching for the organization key (docs/designs/key-certification.md, phase 3).
+ * Vouching for the organization key.
  *
  * A member's Master key is encrypted to the organization key, so it is the key a server would
  * most want to replace with its own. An administrator therefore signs a statement with their
