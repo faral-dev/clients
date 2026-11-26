@@ -9,6 +9,7 @@
 	import { browser } from '$app/env';
 	import Toast from '$lib/components/Toast.svelte';
 	import TrustNoticeHost from '$lib/components/TrustNoticeHost.svelte';
+	import OrgOwnershipNotice from '$lib/components/OrgOwnershipNotice.svelte';
 	import {
 		ICON_DASHBOARD,
 		ICON_USERS,
@@ -400,7 +401,10 @@
 			<!-- Main content -->
 			<main class="admin-main flex min-w-0 flex-1 flex-col overflow-y-auto">
 				<!-- Nothing of the portal is mounted behind a stop: no page, and none of its requests. -->
-				{#if !memberOnly && !needsUpgrade}{@render children()}{/if}
+				{#if !memberOnly && !needsUpgrade}
+					<OrgOwnershipNotice />
+					{@render children()}
+				{/if}
 			</main>
 			<TrustNoticeHost />
 		</div>

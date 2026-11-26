@@ -8,8 +8,14 @@
  * nothing.
  */
 
+import type * as openpgp from 'openpgp';
 import { deriveRecoveryKeys, openAccountKeys, type AccountKeys } from './account.js';
+import { CERT_PURPOSE, fingerprintOf, verifyCertification } from './certify.js';
+import { openOrgAdminKey, ownershipKeyRecipient } from './org-admin-key.js';
+import { ownershipWrapContext, type OwnershipKitUpload } from './ownership.js';
 import { deriveKey, type KeyParams } from './passphrase.js';
+import { isEncryptedTo, isFaralOnlyKey } from './post-quantum.js';
+import { fromBase64, toBase64 } from './utils.js';
 import { unwrap, WRAP_PURPOSE } from './wrap.js';
 
 /** A new wrapped key did not open. Nothing was sent. */
@@ -86,4 +92,100 @@ export async function proveRecoveryBlob(o: {
 	const same = sameBytes(root, o.root);
 	root.fill(0);
 	if (!same) throw fail;
+}
+
+/**
+ * Show that an organization recovery phrase gives the organization key, from exactly the
+ * values that will be uploaded and the phrase that the owner is about to be shown.
+ *
+ * It does what a person with only the paper will do later: derive the phrase key again from
+ * the uploaded salt and parameters, open the wrapped ownership private key, open the recovery
+ * copy with it, and compare the result with the organization key that is in hand. It also
+ * checks what the server and other browsers will check: that the hash of the proof is the
+ * uploaded one, that the opened key is the uploaded public key, and that the owner's Master
+ * key signed for that key.
+ */
+export async function proveOwnershipKit(o: {
+	phrase: string;
+	upload: OwnershipKitUpload;
+	orgId: string;
+	/** The owner's sign-in address. */
+	ownerEmail: string;
+	ownerMasterPublicKey: openpgp.Key;
+	/** The organization private key that is in use now, armored. */
+	orgPrivateKeyArmor: string;
+}): Promise<void> {
+	const fail = new KeyWriteError('The organization recovery phrase');
+	const owner = o.ownerEmail.trim().toLowerCase();
+	let same = false;
+	try {
+		const { time, mem, parallelism, auth_hash } = o.upload.params;
+		const { wrapKey, auth } = await deriveRecoveryKeys(o.phrase, fromBase64(o.upload.salt), {
+			time,
+			mem,
+			parallelism
+		});
+		const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(auth)));
+		if (toBase64(hash) !== auth_hash) throw fail;
+
+		const armor = new TextDecoder().decode(
+			await unwrap(
+				wrapKey,
+				fromBase64(o.upload.wrapped_private_key),
+				ownershipWrapContext(owner, o.orgId)
+			)
+		);
+		const { readPrivateKey } = await import('openpgp');
+		const ownershipKey = await readPrivateKey({ armoredKey: armor });
+		const fingerprint = await fingerprintOf(o.upload.public_key);
+		if (ownershipKey.getFingerprint().toLowerCase() !== fingerprint) throw fail;
+		if (!(await isFaralOnlyKey(o.upload.public_key))) throw fail;
+
+		await verifyCertification(fromBase64(o.upload.statement), o.ownerMasterPublicKey, {
+			owner,
+			purpose: CERT_PURPOSE.orgOwnershipKey,
+			ref: o.orgId,
+			publicKeyArmor: o.upload.public_key
+		});
+
+		const opened = await openOrgAdminKey({
+			blob: fromBase64(o.upload.recovery_copy),
+			decryptionKey: ownershipKey,
+			orgId: o.orgId,
+			me: ownershipKeyRecipient(fingerprint),
+			ownMasterPublicKey: o.ownerMasterPublicKey,
+			makerIdentity: async (email) => (email === owner ? o.ownerMasterPublicKey : null)
+		});
+		same =
+			opened.maker === owner &&
+			(await fingerprintOf(opened.privateKeyArmor)) === (await fingerprintOf(o.orgPrivateKeyArmor));
+	} catch {
+		throw fail;
+	}
+	if (!same) throw fail;
+}
+
+/**
+ * Show that a new recovery copy names the ownership key as its only recipient.
+ *
+ * The person who replaces the organization key makes the copy and does not hold the
+ * ownership private key, so the copy cannot be opened here. What can be shown is whom it is
+ * for: every recipient packet is for a key or subkey of the ownership key, and there is at
+ * least one. This is the check that a replacement runs on the copy of every administrator
+ * whose key is not in hand.
+ */
+export async function proveRecoveryCopyRecipient(
+	recoveryCopy: Uint8Array,
+	ownershipPublicKeyArmor: string
+): Promise<void> {
+	const fail = new KeyWriteError('The recovery copy of the new organization key');
+	let onlyRecipient = false;
+	try {
+		onlyRecipient =
+			(await isFaralOnlyKey(ownershipPublicKeyArmor)) &&
+			(await isEncryptedTo(recoveryCopy, ownershipPublicKeyArmor));
+	} catch {
+		throw fail;
+	}
+	if (!onlyRecipient) throw fail;
 }

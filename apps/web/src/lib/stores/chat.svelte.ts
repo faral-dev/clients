@@ -95,16 +95,30 @@ async function encryptForConversation(
 	}
 }
 
-/** Get the conversation ID for decryption (DM or channel) */
-function getConversationId(msg: ChatMessage): string | undefined {
-	return msg.dm_id ?? msg.channel_id;
+/** The fields that decide how a body from the server is read: a message or a thread summary. */
+interface ServerBody {
+	content: string;
+	encrypted_content?: string;
+	protocol_version?: number;
+	type?: string;
+	channel_id?: string;
+	dm_id?: string;
+	unencrypted?: boolean;
 }
 
-/** Decrypt a single message using the per-conversation key */
-async function decryptMessage(msg: ChatMessage): Promise<ChatMessage> {
-	if (!msg.encrypted_content || msg.protocol_version === 0) return msg;
-	const convId = getConversationId(msg);
-	if (!convId) return msg;
+/**
+ * Turn a body from the server into what the user reads.
+ *
+ * A `system` body is a notice the server writes (a call started or ended) and stays as it is.
+ * Every other body must be ciphertext. One that is not was readable on the server, and
+ * nothing proves that the person shown wrote it, so it is marked `unencrypted`.
+ */
+async function decryptBody<T extends ServerBody>(msg: T): Promise<T> {
+	if (msg.type === 'system') return msg;
+	const convId = msg.dm_id ?? msg.channel_id;
+	if (!msg.encrypted_content || msg.protocol_version === 0 || !convId) {
+		return { ...msg, unencrypted: true };
+	}
 	try {
 		const { decryptChatMessage } = await import('$lib/crypto/chat-crypto.js');
 		const plaintext = await decryptChatMessage(convId, msg.encrypted_content);
@@ -113,6 +127,11 @@ async function decryptMessage(msg: ChatMessage): Promise<ChatMessage> {
 		console.error('[chat] Decrypt failed:', e);
 		return { ...msg, content: '🔒 Unable to decrypt message' };
 	}
+}
+
+/** Decrypt a single message using the per-conversation key */
+function decryptMessage(msg: ChatMessage): Promise<ChatMessage> {
+	return decryptBody(msg);
 }
 
 /** Decrypt an array of messages */
@@ -192,6 +211,7 @@ function updateUserThread(data: ChatDelta, replyMsg: ChatMessage) {
 			channel_id: data.channelId,
 			dm_id: data.dmId,
 			content: parent?.content ?? '',
+			unencrypted: parent?.unencrypted,
 			sender_name: parent?.sender_name ?? '',
 			sender_email: parent?.sender_email ?? '',
 			reply_count: data.replyCount ?? 1,
@@ -316,8 +336,8 @@ export const chat = {
 			try {
 				const result = await chatApi.getThreadReplies(savedThread);
 				threadParentId = savedThread;
-				threadParent = result.parent;
-				threadReplies = result.replies ?? [];
+				threadParent = result.parent ? await decryptMessage(result.parent) : result.parent;
+				threadReplies = await decryptMessages(result.replies ?? []);
 				saveToStorage(STORAGE_KEY_THREAD, savedThread);
 			} catch {
 				saveToStorage(STORAGE_KEY_THREAD, null);
@@ -354,7 +374,7 @@ export const chat = {
 
 	async loadUserThreads() {
 		try {
-			userThreads = await chatApi.listUserThreads();
+			userThreads = await Promise.all(((await chatApi.listUserThreads()) ?? []).map(decryptBody));
 		} catch (err) {
 			console.error('Failed to load user threads:', err);
 		}
@@ -410,8 +430,8 @@ export const chat = {
 		threadLoading = true;
 		try {
 			const result = await chatApi.getThreadReplies(msg.id);
-			// Replies are encrypted like any other message; older plaintext ones pass through
-			// decryptMessages untouched.
+			// Replies are encrypted like any other message. One that is readable on the server
+			// comes back from decryptMessages marked `unencrypted`.
 			threadParent = result.parent ? await decryptMessage(result.parent) : result.parent;
 			threadReplies = await decryptMessages(result.replies ?? []);
 		} catch (err) {
@@ -811,12 +831,9 @@ export const chat = {
 				sender_name: data.senderName ?? '',
 				sender_email: data.senderEmail ?? ''
 			};
-			// Decrypt if encrypted. Channels as well as DMs: their messages are encrypted the
-			// same way, and decrypting only DMs here left a channel message unreadable until
-			// the next reload.
-			if (newMsg.encrypted_content) {
-				newMsg = await decryptMessage(newMsg);
-			}
+			// Every live message goes through decryptMessage, in a channel as well as in a DM:
+			// it decrypts ciphertext, and it marks a message that arrives readable.
+			newMsg = await decryptMessage(newMsg);
 
 			if (data.threadId) {
 				// Update parent's reply count badge in main view.

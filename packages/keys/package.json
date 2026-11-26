@@ -21,7 +21,8 @@
     "./post-quantum": "./src/post-quantum.ts",
     "./trust-store": "./src/trust-store.ts",
     "./safety-code": "./src/safety-code.ts",
-    "./prove": "./src/prove.ts"
+    "./prove": "./src/prove.ts",
+    "./ownership": "./src/ownership.ts"
   },
   "scripts": {
     "test": "vitest run --testTimeout=30000",

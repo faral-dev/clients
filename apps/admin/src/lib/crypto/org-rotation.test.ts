@@ -4,12 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const trustCheck = vi.hoisted(() => ({
 	one: vi.fn(async () => {}),
 	many: vi.fn(async () => {}),
-	identity: vi.fn(async (): Promise<unknown> => null)
+	identity: vi.fn(async (): Promise<unknown> => null),
+	// The check of an ownership key has its own tests (org-ownership-rule.test.ts).
+	ownership: vi.fn(async (): Promise<unknown> => ({ fingerprint: '' }))
 }));
 vi.mock('./key-trust.js', () => ({
 	checkPeerWrappingKey: trustCheck.one,
 	checkWrappingTargets: trustCheck.many,
-	identityOf: trustCheck.identity
+	identityOf: trustCheck.identity,
+	checkOwnershipKey: trustCheck.ownership
 }));
 import type { PrivateKey } from 'openpgp';
 
@@ -201,6 +204,8 @@ beforeEach(() => {
 	h.vault.privateKey = null;
 	stored.clear();
 	trustCheck.identity.mockReset().mockResolvedValue(null);
+	trustCheck.ownership.mockReset().mockResolvedValue({ fingerprint: '' });
+	h.sabotage = null;
 });
 
 // An administrator's copy is an encrypted message, which anyone with their public key can
@@ -734,6 +739,105 @@ describe('buildOrgRotation', () => {
 			new Error('The key served for admin@acme.test is not the one they certified')
 		);
 		await expect(buildOrgRotation(s.bundle, 'Acme')).rejects.toThrow('not the one they certified');
+	});
+
+	// An organization with a recovery phrase: the new key also goes to the ownership key, so
+	// the phrase stays valid.
+	describe('with a recovery phrase', () => {
+		async function withPhrase() {
+			const s = await scenario();
+			const ownership = await pair('ownership+tenant-1@faral.local');
+			const bundle: OrgRotationBundle = {
+				...s.bundle,
+				ownership: {
+					public_key: ownership.publicKey,
+					statement: 'c3RhdGVtZW50',
+					created_by: 'owner@acme.test',
+					version: 4
+				}
+			};
+			return { ...s, bundle, ownership };
+		}
+
+		it('makes a recovery copy of the new key that names only the ownership key', async () => {
+			const s = await withPhrase();
+			const { isEncryptedTo } = await import('@faral/keys/post-quantum');
+			const { openOrgAdminKey, ownershipKeyRecipient } = await import('@faral/keys/org-admin-key');
+
+			const { payload } = await buildOrgRotation(s.bundle, 'Acme');
+
+			expect(trustCheck.ownership).toHaveBeenCalledWith('tenant-1', s.bundle.ownership);
+			expect(payload.ownership_copy?.ownership_key_version).toBe(4);
+			const copy = fromBase64(payload.ownership_copy!.encrypted_org_private_key);
+			expect(await isEncryptedTo(copy, s.ownership.publicKey)).toBe(true);
+			for (const other of [s.ownerContent.publicKey, s.adminContent.publicKey, payload.public_key])
+				expect(await isEncryptedTo(copy, other)).toBe(false);
+
+			// What the phrase opens later: the NEW key, signed by the person who replaced it.
+			const opened = await openOrgAdminKey({
+				blob: copy,
+				decryptionKey: s.ownership.key,
+				orgId: 'tenant-1',
+				me: ownershipKeyRecipient(s.ownership.key.getFingerprint()),
+				ownMasterPublicKey: h.vault.privateKey!.toPublic(),
+				makerIdentity: async (email) =>
+					email === 'owner@acme.test' ? h.vault.privateKey!.toPublic() : null
+			});
+			expect(opened.maker).toBe('owner@acme.test');
+			expect(opened.privateKeyArmor).toBe(
+				await openCopy(payload.admins[0].encrypted_org_private_key, s.ownerContent.key)
+			);
+		});
+
+		it('checks the ownership key before it makes a key, and makes nothing when it is refused', async () => {
+			const s = await withPhrase();
+			const { OwnershipKeyError } = await import('@faral/keys/trust');
+			const encryptions: unknown[] = [];
+			h.sabotage = (options) => {
+				encryptions.push(options);
+				return options;
+			};
+			trustCheck.ownership.mockRejectedValueOnce(new OwnershipKeyError('not the owner'));
+			trustCheck.many.mockClear();
+
+			await expect(buildOrgRotation(s.bundle, 'Acme')).rejects.toBeInstanceOf(OwnershipKeyError);
+			expect(encryptions).toHaveLength(0);
+			expect(trustCheck.many).not.toHaveBeenCalled();
+		});
+
+		it('stops when the recovery copy does not name the ownership key alone', async () => {
+			const s = await withPhrase();
+			const { readKey } = await import('openpgp');
+			const stranger = await readKey({ armoredKey: (await pair('x@acme.test')).publicKey });
+			const ownershipID = s.ownership.key.getKeys()[1].getKeyID();
+			// The copy for the ownership key goes to a second key as well.
+			h.sabotage = (options) => {
+				const keys = [options.encryptionKeys].flat();
+				const forOwnership = keys.some((k: PrivateKey) =>
+					k.getKeys().some((sub) => sub.getKeyID().equals(ownershipID))
+				);
+				return forOwnership ? { ...options, encryptionKeys: [...keys, stranger] } : options;
+			};
+			await expect(buildOrgRotation(s.bundle, 'Acme')).rejects.toThrow(
+				'could not be checked, so nothing was changed'
+			);
+		});
+	});
+
+	it('sends no recovery copy, and no field for one, for an organization without a phrase', async () => {
+		const s = await scenario();
+		for (const ownership of [undefined, null]) {
+			const { payload } = await buildOrgRotation({ ...s.bundle, ownership }, 'Acme');
+			expect(Object.keys(payload).sort()).toEqual([
+				'admins',
+				'public_key',
+				'recovery_keys',
+				'resource_keys',
+				'rotation_count'
+			]);
+			expect(JSON.stringify(payload)).not.toContain('ownership');
+		}
+		expect(trustCheck.ownership).not.toHaveBeenCalled();
 	});
 
 	it('refuses to build a rotation that leaves nobody holding the key', async () => {

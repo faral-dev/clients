@@ -109,6 +109,66 @@ export const MAX_MAILBOX_KEY_CHAIN = 64;
 /** Marks a mailbox address whose key was seen vouched for, with the organization that did. */
 export const MAILBOX_CERTIFIED_PREFIX = 'faral:mailbox-key-certified:';
 
+/**
+ * Where the owner of an organization is remembered: `{ address, fingerprint, since }`, the
+ * owner's sign-in address and the fingerprint of the owner's Master key. It is written the
+ * first time an ownership statement of that organization verifies.
+ */
+export const ORG_OWNER_PREFIX = 'faral:org-owner:';
+
+/** The owner of an organization as a browser remembers it, or as a server shows it. */
+export interface OrgOwnerIdentity {
+	address: string;
+	/** Fingerprint of the owner's Master key, lower-case hex. */
+	fingerprint: string;
+}
+
+/** The ownership key of an organization, as a server shows it. Every value is public. */
+export interface ServedOwnershipKey {
+	/** The ownership public key, armored. */
+	public_key: string;
+	/** The owner's statement about that key, base64. */
+	statement: string;
+	/** The address of the owner who made the key and signed the statement. */
+	created_by: string;
+	/** The version of the ownership key: 1, and one more for each renewal. */
+	version: number;
+}
+
+/**
+ * A signed statement that the ownership of an organization moved. No client makes or reads
+ * one yet; the type marks where a chain of them enters `ownerChangeAccepted`.
+ */
+export type OwnerTransferStatement = never;
+
+/**
+ * The ownership key of an organization was refused. Nothing was encrypted to it, and the
+ * caller changes nothing. `message` is for the person at the screen, in their language;
+ * `detail` says what failed.
+ */
+export class OwnershipKeyError extends Error {
+	constructor(public detail: string) {
+		super(faralTranslate('admin.orgPhrase.ownershipRefused'));
+		this.name = 'OwnershipKeyError';
+	}
+}
+
+/**
+ * Whether a browser accepts another owner than the one it remembers.
+ *
+ * The rule: only with the transfer statements that lead from the remembered owner to the
+ * served one. Transfer statements do not exist yet, so no chain can be given and every
+ * change of owner is refused. The code that reads a chain goes here, and nowhere else.
+ */
+export function ownerChangeAccepted(
+	_remembered: OrgOwnerIdentity,
+	_served: OrgOwnerIdentity,
+	transfers: OwnerTransferStatement[] = []
+): boolean {
+	void transfers;
+	return false;
+}
+
 /** At least one administrator vouches for the organization key; `by` lists them. */
 export type CertifiedOrgKey = { status: 'certified'; by: string[] };
 
@@ -330,6 +390,29 @@ export interface KeyTrust {
 	 * (`checkMailboxKey` saw its current key vouched for).
 	 */
 	previousMailboxKeys(address: string, history: MailboxKeyHistory): Promise<string[]>;
+	/** The owner this browser remembers for an organization, or null. */
+	rememberedOrgOwner(orgId: string): OrgOwnerIdentity | null;
+	/**
+	 * Check the ownership key that a server shows for an organization, before an organization
+	 * key is encrypted to it. A server that could name an ownership key of its own would get
+	 * the next organization key.
+	 *
+	 * The key is accepted when it is of the accepted kind, and the Master key of the owner
+	 * named with it signed a statement for it (purpose `org-ownership-key`, this
+	 * organization, this key). The owner's Master key is looked up and pinned as for any
+	 * other person; `self` is the account that is signed in, whose own key is in hand and is
+	 * not looked up. The first check that passes remembers the owner. From then on another
+	 * owner address, or another Master key for the owner, is a change of owner, and
+	 * `ownerChangeAccepted` decides.
+	 *
+	 * Returns the fingerprint of the ownership key. Throws OwnershipKeyError for every
+	 * refusal, and passes on a failed read of the owner's identity.
+	 */
+	checkOwnershipKey(
+		orgId: string,
+		served: ServedOwnershipKey,
+		self?: { address: string; masterPublicKey: openpgp.Key } | null
+	): Promise<{ fingerprint: string }>;
 }
 
 function normalize(email: string): string {
@@ -669,6 +752,103 @@ export function createKeyTrust(deps: KeyTrustDeps): KeyTrust {
 		return { status: 'certified', by: valid.map((v) => v.email) };
 	}
 
+	function rememberedOrgOwner(orgId: string): OrgOwnerIdentity | null {
+		try {
+			const raw = deps.storage()?.getItem(ORG_OWNER_PREFIX + normalize(orgId));
+			if (!raw) return null;
+			const held = JSON.parse(raw) as { address?: unknown; fingerprint?: unknown };
+			return typeof held.address === 'string' &&
+				held.address &&
+				typeof held.fingerprint === 'string' &&
+				held.fingerprint
+				? { address: normalize(held.address), fingerprint: held.fingerprint.toLowerCase() }
+				: null;
+		} catch {
+			// No storage, or a damaged entry: no owner is remembered.
+			return null;
+		}
+	}
+
+	async function checkOwnershipKey(
+		orgId: string,
+		served: ServedOwnershipKey,
+		self?: { address: string; masterPublicKey: openpgp.Key } | null
+	): Promise<{ fingerprint: string }> {
+		const org = normalize(orgId);
+		const owner = normalize(served?.created_by ?? '');
+		if (!org || !owner || !served.public_key || !served.statement) {
+			throw new OwnershipKeyError('The ownership key was served without its owner or statement.');
+		}
+		if (!(await isFaralOnlyKey(served.public_key).catch(() => false))) {
+			throw new OwnershipKeyError('The ownership key is of a kind that Faral does not accept.');
+		}
+
+		// The owner's Master key: the one in hand for the account that is signed in, and the
+		// published one, checked against its pin, for anybody else.
+		let master: openpgp.Key | null;
+		if (self && normalize(self.address) === owner) {
+			master = self.masterPublicKey;
+		} else {
+			try {
+				master = await identityOf(owner);
+			} catch (err) {
+				if (err instanceof KeyTrustError) {
+					throw new OwnershipKeyError(`The identity of the owner was refused: ${err.detail}`);
+				}
+				throw err;
+			}
+		}
+		if (!master) {
+			throw new OwnershipKeyError(
+				`${owner} has published no identity to check the statement with.`
+			);
+		}
+		const presented = { address: owner, fingerprint: master.getFingerprint().toLowerCase() };
+
+		const remembered = rememberedOrgOwner(org);
+		if (
+			remembered &&
+			(remembered.address !== presented.address ||
+				remembered.fingerprint !== presented.fingerprint) &&
+			!ownerChangeAccepted(remembered, presented)
+		) {
+			throw new OwnershipKeyError(
+				`The owner of this organization was ${remembered.address}. The server now names ${presented.address} with another identity, without a statement of the transfer.`
+			);
+		}
+
+		let fingerprint: string;
+		try {
+			const statement = await verifyCertification(fromBase64(served.statement), master, {
+				owner,
+				purpose: CERT_PURPOSE.orgOwnershipKey,
+				ref: org,
+				publicKeyArmor: served.public_key
+			});
+			fingerprint = statement.fingerprint;
+		} catch (err) {
+			throw new OwnershipKeyError(
+				err instanceof CertificationError
+					? `The ownership statement was refused: ${err.message}.`
+					: 'The ownership statement cannot be read.'
+			);
+		}
+
+		if (!remembered) {
+			try {
+				deps
+					.storage()
+					?.setItem(
+						ORG_OWNER_PREFIX + org,
+						JSON.stringify({ ...presented, since: new Date().toISOString() })
+					);
+			} catch {
+				// Cannot remember the owner; the check itself still ran.
+			}
+		}
+		return { fingerprint };
+	}
+
 	async function identityOf(email: string): Promise<openpgp.Key | null> {
 		const peer = normalize(email);
 		const pinned = pinnedIdentity(peer);
@@ -1006,6 +1186,8 @@ export function createKeyTrust(deps: KeyTrustDeps): KeyTrust {
 		checkResourceKey,
 		acceptIdentity: (email, fingerprint) => pin(normalize(email), fingerprint.toLowerCase()),
 		identityOf,
+		rememberedOrgOwner,
+		checkOwnershipKey,
 		checkOrgKey,
 		checkPeerKey: (email, purpose, ref, publicKeyArmor) =>
 			check(email, [{ purpose, ref }], publicKeyArmor),

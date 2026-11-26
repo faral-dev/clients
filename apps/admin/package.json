@@ -28,6 +28,7 @@
     "@faral/i18n": "file:../../packages/i18n",
     "@faral/keys": "file:../../packages/keys",
     "@faral/ui": "file:../../packages/ui",
+    "@scure/bip39": "^2.2.0",
     "argon2-browser": "^1.18.0",
     "openpgp": "npm:@protontech/openpgp@6.3.1"
   }

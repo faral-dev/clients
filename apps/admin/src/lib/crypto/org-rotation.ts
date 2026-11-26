@@ -15,7 +15,7 @@
 import type { PrivateKey } from 'openpgp';
 import { api } from '$lib/api.js';
 import { kmsPaths, vault } from './vault.svelte.js';
-import { checkWrappingTargets, identityOf } from './key-trust.js';
+import { checkOwnershipKey, checkWrappingTargets, identityOf } from './key-trust.js';
 import { trustStoreOwnerOf } from '@faral/keys/trust-store';
 
 /** The caller's copy of the org private key, encrypted to their Content key. */
@@ -57,6 +57,29 @@ export interface MailboxStatement {
 	certification: string;
 }
 
+/**
+ * The ownership key of an organization that has a recovery phrase, as the bundle carries it.
+ * Every value is public. The server names it, so it is checked before it is used
+ * (`checkOwnershipKey`).
+ */
+export interface OrgOwnershipKey {
+	/** The ownership public key, armored. */
+	public_key: string;
+	/** The owner's statement about that key, base64. */
+	statement: string;
+	/** The address of the owner who made the phrase. */
+	created_by: string;
+	/** The version of the ownership key. */
+	version: number;
+}
+
+/** The recovery copy of a new organization key: encrypted to the ownership key. */
+export interface OrgOwnershipCopy {
+	/** The version of the ownership key that the copy is encrypted to. */
+	ownership_key_version: number;
+	encrypted_org_private_key: string;
+}
+
 export interface OrgRotationBundle {
 	org_id: string;
 	public_key: string;
@@ -69,6 +92,8 @@ export interface OrgRotationBundle {
 	recovery_keys: OrgEscrowBlob[];
 	resource_keys: OrgResourceBlob[];
 	new_admins: OrgAdminTarget[];
+	/** Only when the organization has a recovery phrase. */
+	ownership?: OrgOwnershipKey | null;
 }
 
 export interface OrgRotationPayload {
@@ -79,6 +104,11 @@ export interface OrgRotationPayload {
 	resource_keys: OrgResourceBlob[];
 	/** User ids that get no copy of the new key: administrators about to be removed. */
 	exclude?: string[];
+	/**
+	 * Only for an organization with a recovery phrase: the new key for the ownership key, so
+	 * the phrase stays valid. The server refuses the replacement without it.
+	 */
+	ownership_copy?: OrgOwnershipCopy;
 }
 
 function uint8ToBase64(data: Uint8Array): string {
@@ -314,6 +344,13 @@ export async function buildOrgRotation(
 	const masterKey = vault.privateKey;
 	if (!masterKey) throw new Error('Unlock your keys to replace the organization key');
 
+	// An organization with a recovery phrase: the new key is also encrypted to the ownership
+	// key. The server names that key, so it is checked first, before a new organization key
+	// exists: the owner's statement about it, and that the owner is the one this account
+	// remembers. A refusal (OwnershipKeyError) stops here, and nothing is made or sent.
+	const ownership = bundle.ownership ?? null;
+	if (ownership) await checkOwnershipKey(bundle.org_id, ownership);
+
 	// ML-KEM-768 with X25519 only: what is escrowed to this key is stored for years.
 	const { generateOrgKeyPair } = await import('@faral/keys');
 	const made = await generateOrgKeyPair(orgName, `org+${bundle.org_id}@faral.local`);
@@ -341,6 +378,31 @@ export async function buildOrgRotation(
 	// that leaves them without a copy would lock the organization out of its own key.
 	if (!bundle.new_admins.some((adm) => adm.email.trim().toLowerCase() === emailOf(masterKey)))
 		throw notProven();
+
+	// The recovery copy: the new key in the same signed envelope, for the ownership key that
+	// was checked above. This browser cannot open it, so the proof is that the ownership key
+	// is its only recipient.
+	let ownership_copy: OrgOwnershipCopy | undefined;
+	if (ownership) {
+		const { sealRecoveryCopy } = await import('@faral/keys/ownership');
+		const { proveRecoveryCopyRecipient } = await import('@faral/keys/prove');
+		const copy = await sealRecoveryCopy({
+			orgId: bundle.org_id,
+			orgPrivateKeyArmor: fresh.privateKey,
+			ownershipPublicKeyArmor: ownership.public_key,
+			makerEmail: emailOf(masterKey),
+			makerMasterKey: masterKey
+		});
+		try {
+			await proveRecoveryCopyRecipient(copy, ownership.public_key);
+		} catch {
+			throw notProven();
+		}
+		ownership_copy = {
+			ownership_key_version: ownership.version,
+			encrypted_org_private_key: uint8ToBase64(copy)
+		};
+	}
 
 	// Members' Master keys: unwrap with the old org key, wrap to the new one. Sequential on
 	// purpose — a browser re-wrapping a large org in parallel is a good way to be killed by
@@ -416,7 +478,9 @@ export async function buildOrgRotation(
 			rotation_count: bundle.rotation_count,
 			admins,
 			recovery_keys,
-			resource_keys
+			resource_keys,
+			// No field at all for an organization without a recovery phrase.
+			...(ownership_copy ? { ownership_copy } : {})
 		},
 		counts: {
 			admins: admins.length,

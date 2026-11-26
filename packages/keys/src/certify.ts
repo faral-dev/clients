@@ -41,7 +41,13 @@ export const CERT_PURPOSE = {
 	 * so `ref` is its resource id. The purpose is its own, so that a statement about a mailbox
 	 * key can never stand in for a calendar key or the reverse.
 	 */
-	calendarKey: 'calendar-key'
+	calendarKey: 'calendar-key',
+	/**
+	 * An organization's ownership key, vouched for by the owner of the organization. `owner`
+	 * is the owner's sign-in address and `ref` the organization id. The purpose is its own, so
+	 * that a statement about an organization key can never stand in for an ownership key.
+	 */
+	orgOwnershipKey: 'org-ownership-key'
 } as const;
 export type CertPurpose = (typeof CERT_PURPOSE)[keyof typeof CERT_PURPOSE];
 
@@ -218,7 +224,7 @@ export async function verifyCertification(
 	}
 	if (statement.ref !== refFor(expected.purpose, expected.ref)) {
 		throw new CertificationError(
-			expected.purpose === CERT_PURPOSE.orgKey
+			expected.purpose === CERT_PURPOSE.orgKey || expected.purpose === CERT_PURPOSE.orgOwnershipKey
 				? 'The certification is for another organization'
 				: 'The certification is for another address'
 		);

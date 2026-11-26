@@ -78,12 +78,6 @@ describe('chat api routes', () => {
 		['getUnreadCounts', () => chat.getUnreadCounts(), h.get, ['/chat/unread']],
 		['listUserThreads', () => chat.listUserThreads(), h.get, ['/chat/threads']],
 		['getThreadReplies', () => chat.getThreadReplies(id), h.get, [`/chat/messages/${enc}/thread`]],
-		[
-			'editMessage',
-			() => chat.editMessage(id, 'new'),
-			h.put,
-			[`/chat/messages/${enc}`, { content: 'new' }]
-		],
 		['deleteMessage', () => chat.deleteMessage(id), h.del, [`/chat/messages/${enc}`]],
 		[
 			'addReaction',

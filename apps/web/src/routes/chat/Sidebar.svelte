@@ -10,6 +10,7 @@
 	import CreateChannelModal from './CreateChannelModal.svelte';
 	import { stripHtml } from '$lib/utils/chat-formatting.js';
 	import type { ThreadSummary } from '$lib/api/chat.js';
+	import UnencryptedMark from './UnencryptedMark.svelte';
 
 	let showCreateModal = $state(false);
 	let showDMInput = $state(false);
@@ -69,7 +70,8 @@
 			dm_id: thread.dm_id,
 			user_id: '',
 			content: thread.content,
-			type: 'text',
+			type: thread.type ?? 'text',
+			unencrypted: thread.unencrypted,
 			created_at: thread.last_reply_at,
 			sender_name: thread.sender_name,
 			sender_email: thread.sender_email
@@ -381,7 +383,10 @@
 						/>
 					</svg>
 					<div class="min-w-0 flex-1">
-						<p class="truncate text-xs">{stripHtml(thread.content)}</p>
+						<p class="truncate text-xs">
+							{#if thread.unencrypted}<UnencryptedMark compact />{/if}
+							{stripHtml(thread.content)}
+						</p>
 						<div class="flex items-center gap-1.5">
 							<span class="text-[10px]" style="color: var(--color-text-tertiary);">
 								{threadLabel(thread)}

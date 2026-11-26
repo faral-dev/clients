@@ -240,6 +240,38 @@ describe('the account trust store', () => {
 	});
 });
 
+// The owner of an organization, as the admin portal remembers it. The entry kind is newer than
+// the store: a copy without one must still be read, and the entry must reach other browsers.
+describe('the remembered owner of an organization', () => {
+	const KEY = 'faral:org-owner:0b6d2c1e-4c1a-4b1e-9f1a-1c2d3e4f5a6b';
+	const VALUE = JSON.stringify({ address: 'owner@example.test', fingerprint: 'aa'.repeat(32) });
+
+	it('is kept in the account and reaches another browser of the account', async () => {
+		const first = storeFor(browser());
+		await first.hydrate();
+		first.storage().setItem('faral:key-pin:bob@example.test', 'B');
+		first.storage().setItem(KEY, VALUE);
+		await first.settled();
+		expect((await serverEntries())[KEY]).toBe(VALUE);
+
+		const second = storeFor(browser());
+		await second.hydrate();
+		expect(second.storage().getItem(KEY)).toBe(VALUE);
+	});
+
+	it('is absent from a copy that was written before the entry existed, and that copy is still read', async () => {
+		const older = storeFor(browser());
+		await older.hydrate();
+		older.storage().setItem('faral:key-pin:bob@example.test', 'B');
+		await older.settled();
+
+		const now = storeFor(browser());
+		await now.hydrate();
+		expect(now.storage().getItem(KEY)).toBeNull();
+		expect(now.storage().getItem('faral:key-pin:bob@example.test')).toBe('B');
+	});
+});
+
 // An address that was deleted and made again is a new account with a new identity. The browser
 // of the earlier account still holds that account's pins.
 describe('entries of an earlier account', () => {

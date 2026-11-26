@@ -3,6 +3,7 @@
 
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import OrgKey from '$lib/components/OrgKey.svelte';
+	import OrgRecoveryPhrase from '$lib/components/OrgRecoveryPhrase.svelte';
 	import { onMount } from 'svelte';
 	import { admin, type TenantInfo } from '$lib/api.js';
 
@@ -160,6 +161,10 @@
 		<!-- Organization key: who can recover accounts here, and how to replace them. -->
 		<div class="mt-6">
 			<OrgKey />
+		</div>
+		<!-- Organization recovery phrase: the owner's way back to the organization key. -->
+		<div class="mt-6">
+			<OrgRecoveryPhrase />
 		</div>
 	{:else}
 		<div class="mt-6 text-sm" style="color: var(--color-danger);">

@@ -27,7 +27,11 @@ export const TRUST_PREFIXES = [
 	'faral:key-checked:',
 	'faral:key-pq:',
 	'faral:mail-key-pq:',
-	'faral:key-newest:'
+	'faral:key-newest:',
+	// The owner of an organization, as the admin portal remembers it (trust.ts
+	// checkOwnershipKey). A store from before this entry has none; that reads as "no owner
+	// remembered yet".
+	'faral:org-owner:'
 ];
 
 export type LocalStorageLike = Pick<Storage, 'getItem' | 'setItem' | 'key' | 'length'> &

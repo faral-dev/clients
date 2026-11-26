@@ -10,7 +10,11 @@ const h = vi.hoisted(() => ({
 	build: vi.fn(),
 	certify: vi.fn(),
 	statements: vi.fn(),
-	rekey: vi.fn()
+	rekey: vi.fn(),
+	refreshPhrase: vi.fn()
+}));
+vi.mock('$lib/stores/org-ownership.svelte.js', () => ({
+	orgOwnership: { refresh: h.refreshPhrase }
 }));
 vi.mock('$lib/api/org-key.js', () => ({ getOrgRotationBundle: h.bundle, rotateOrgKey: h.rotate }));
 vi.mock('./org-rotation.js', () => ({ buildOrgRotation: h.build }));
@@ -74,6 +78,36 @@ describe('replacing the organization key', () => {
 			public_key: 'NEW-PUB',
 			exclude: ['user-bob']
 		});
+	});
+
+	it('reads the status of the recovery phrase again once the key is stored', async () => {
+		await replaceOrgKey(bundle, 'Acme');
+		expect(h.refreshPhrase).toHaveBeenCalledTimes(1);
+
+		h.refreshPhrase.mockClear();
+		h.rotate.mockRejectedValue(new Error('refused'));
+		await expect(replaceOrgKey(bundle, 'Acme')).rejects.toThrow('refused');
+		expect(h.refreshPhrase).not.toHaveBeenCalled();
+	});
+
+	it('sends the recovery copy with the rotation, with and without people left out', async () => {
+		const copy = { ownership_key_version: 2, encrypted_org_private_key: 'COPY' };
+		const built = await h.build();
+		h.build.mockResolvedValue({ ...built, payload: { ...built.payload, ownership_copy: copy } });
+
+		await replaceOrgKey(bundle, 'Acme');
+		expect(h.rotate.mock.calls[0][0].ownership_copy).toEqual(copy);
+		await replaceOrgKey(bundle, 'Acme', ['user-bob']);
+		expect(h.rotate.mock.calls[1][0]).toMatchObject({
+			ownership_copy: copy,
+			exclude: ['user-bob']
+		});
+	});
+
+	it('sends no field for a recovery copy when the organization has no phrase', async () => {
+		await replaceOrgKey(bundle, 'Acme');
+		await replaceOrgKey(bundle, 'Acme', ['user-bob']);
+		for (const [sent] of h.rotate.mock.calls) expect(sent).not.toHaveProperty('ownership_copy');
 	});
 
 	it('stores nothing when the new key cannot be made', async () => {

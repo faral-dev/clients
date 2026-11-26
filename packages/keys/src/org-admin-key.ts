@@ -15,6 +15,12 @@
  * another administrator whose published identity it can check. Anything else is refused: a
  * bare armored key, a copy whose maker has no identity to check against, and a copy whose
  * signature is not a post-quantum one by a Master key.
+ *
+ * The same envelope holds the recovery copy of an organization: the organization private key
+ * encrypted to the organization's ownership key. Its recipient is not a person. It is the
+ * name that `ownershipKeyRecipient` gives for the fingerprint of the ownership key, which no
+ * address can be equal to. The reader passes that name as `me`, so a copy made for another
+ * ownership key, or for a person, is refused as a copy for another recipient.
  */
 
 import type * as openpgp from 'openpgp';
@@ -41,6 +47,18 @@ export class OrgAdminKeyError extends Error {
 }
 
 const norm = (s: string) => s.trim().toLowerCase();
+
+const OWNERSHIP_RECIPIENT_PREFIX = 'ownership-key:';
+
+/**
+ * The recipient that a recovery copy names: the ownership key with this fingerprint. It has
+ * no `@`, so it is never the address of an administrator.
+ */
+export function ownershipKeyRecipient(fingerprint: string): string {
+	const hex = norm(fingerprint);
+	if (!/^[0-9a-f]{40,64}$/.test(hex)) throw new Error('Not a key fingerprint');
+	return OWNERSHIP_RECIPIENT_PREFIX + hex;
+}
 
 /** Make a copy of the organization private key for one administrator. */
 export async function sealOrgAdminKey(opts: {

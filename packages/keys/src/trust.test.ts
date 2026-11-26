@@ -16,10 +16,14 @@ import {
 	MAILBOX_CERTIFIED_PREFIX,
 	nothingPublished,
 	ORG_CERTIFIED_PREFIX,
+	ORG_OWNER_PREFIX,
+	ownerChangeAccepted,
+	OwnershipKeyError,
 	PIN_PREFIX,
 	type MailboxKeyStatement,
 	type OrgKeyCertification,
-	type PublishedKeys
+	type PublishedKeys,
+	type ServedOwnershipKey
 } from './trust.js';
 
 // The rules of key trust, with real keys. Each app's own tests cover its wiring; these cover
@@ -629,6 +633,254 @@ describe('the identity of a person, to verify what they signed', () => {
 		await expect(trust.identityOf(BOB)).rejects.toMatchObject({
 			detail: expect.stringContaining('cannot be read')
 		});
+	});
+});
+
+// The ownership key of an organization: the next organization key is encrypted to it, so a
+// server that could name one of its own would get that key.
+describe('the ownership key of an organization', () => {
+	const ORG_ID = '0b6d2c1e-4c1a-4b1e-9f1a-1c2d3e4f5a6b';
+	const OTHER_ORG = '11111111-1111-4111-8111-111111111111';
+	const EVE = 'eve@example.test';
+	let ownershipArmor: string;
+	let otherOwnershipArmor: string;
+
+	beforeAll(async () => {
+		[ownershipArmor, otherOwnershipArmor] = (
+			await Promise.all([
+				generatePostQuantumKeyPair('Acme', `ownership+${ORG_ID}@faral.local`),
+				generatePostQuantumKeyPair('Acme', `ownership+${ORG_ID}@faral.local`)
+			])
+		).map((k) => k.publicKeyArmor);
+	});
+
+	async function served(
+		signer: Person,
+		over: { owner?: string; ref?: string; about?: string; public_key?: string } = {}
+	): Promise<ServedOwnershipKey> {
+		const owner = over.owner ?? BOB;
+		return {
+			public_key: over.public_key ?? ownershipArmor,
+			statement: b64(
+				await certifyKey(signer.master, {
+					owner,
+					purpose: CERT_PURPOSE.orgOwnershipKey,
+					ref: over.ref ?? ORG_ID,
+					publicKeyArmor: over.about ?? ownershipArmor
+				})
+			),
+			created_by: owner,
+			version: 1
+		};
+	}
+	const refused = (p: Promise<unknown>, detail: string) =>
+		expect(p).rejects.toSatisfy(
+			(err) => err instanceof OwnershipKeyError && err.detail.includes(detail)
+		);
+	const remembered = () => pins.get(ORG_OWNER_PREFIX + ORG_ID);
+
+	it('is accepted when the owner signed for it, and the owner is remembered', async () => {
+		published.set(BOB, await publishedBy(bob));
+		expect(trust.rememberedOrgOwner(ORG_ID)).toBeNull();
+
+		const key = await served(bob);
+		const checked = await trust.checkOwnershipKey(` ${ORG_ID.toUpperCase()} `, {
+			...key,
+			created_by: ' Bob@Example.Test '
+		});
+		expect(checked.fingerprint).toBe(
+			(await openpgp.readKey({ armoredKey: ownershipArmor })).getFingerprint().toLowerCase()
+		);
+		expect(trust.rememberedOrgOwner(ORG_ID)).toEqual({
+			address: BOB,
+			fingerprint: bob.master.getFingerprint().toLowerCase()
+		});
+		// The owner's identity is pinned as any other person's is.
+		expect(trust.pinnedIdentity(BOB)).toBe(bob.master.getFingerprint().toLowerCase());
+
+		// A later check with the same owner passes and leaves the memory as it is.
+		const before = remembered();
+		await trust.checkOwnershipKey(ORG_ID, await served(bob));
+		expect(remembered()).toBe(before);
+	});
+
+	it('uses the key in hand for the account that is signed in, without a lookup', async () => {
+		const self = { address: ' Bob@Example.Test ', masterPublicKey: bob.master.toPublic() };
+		// Nothing is published: a lookup would find no identity.
+		await trust.checkOwnershipKey(ORG_ID, await served(bob), self);
+		expect(trust.rememberedOrgOwner(ORG_ID)?.fingerprint).toBe(
+			bob.master.getFingerprint().toLowerCase()
+		);
+		// A statement that another Master key made in the name of this account is refused.
+		pins.clear();
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, await served(server), self),
+			'not signed by this Master key'
+		);
+		expect(remembered()).toBeUndefined();
+	});
+
+	it('is refused when another Master key signed the statement', async () => {
+		published.set(BOB, await publishedBy(bob));
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, await served(server)),
+			'not signed by this Master key'
+		);
+		expect(remembered()).toBeUndefined();
+	});
+
+	it('is refused when the statement is for another organization, another key or another purpose', async () => {
+		published.set(BOB, await publishedBy(bob));
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, await served(bob, { ref: OTHER_ORG })),
+			'another organization'
+		);
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, await served(bob, { about: otherOwnershipArmor })),
+			'another key'
+		);
+		// The server shows a key of its own with the owner's statement about the real key.
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, await served(bob, { public_key: otherOwnershipArmor })),
+			'another key'
+		);
+		const orgKeyStatement = b64(
+			await certifyKey(bob.master, {
+				owner: BOB,
+				purpose: CERT_PURPOSE.orgKey,
+				ref: ORG_ID,
+				publicKeyArmor: ownershipArmor
+			})
+		);
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, { ...(await served(bob)), statement: orgKeyStatement }),
+			'another kind of key'
+		);
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, {
+				...(await served(bob)),
+				statement: b64(new Uint8Array(8))
+			}),
+			'not signed by this Master key'
+		);
+		expect(remembered()).toBeUndefined();
+	});
+
+	it('is refused when it is of another kind, or comes without its owner or statement', async () => {
+		published.set(BOB, await publishedBy(bob));
+		const classical = await classicalKeyPair('Acme', `ownership+${ORG_ID}@faral.local`);
+		await refused(
+			trust.checkOwnershipKey(
+				ORG_ID,
+				await served(bob, { public_key: classical.publicKeyArmor, about: classical.publicKeyArmor })
+			),
+			'of a kind'
+		);
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, { ...(await served(bob)), public_key: 'garbage' }),
+			'of a kind'
+		);
+		for (const missing of ['created_by', 'statement', 'public_key'] as const) {
+			await refused(
+				trust.checkOwnershipKey(ORG_ID, { ...(await served(bob)), [missing]: '' }),
+				'without its owner or statement'
+			);
+		}
+		await refused(trust.checkOwnershipKey('', await served(bob)), 'without its owner');
+	});
+
+	it('is refused when the owner has published no identity', async () => {
+		await refused(trust.checkOwnershipKey(ORG_ID, await served(bob)), 'published no identity');
+		expect(remembered()).toBeUndefined();
+	});
+
+	it('is refused when the pinned identity of the owner differs', async () => {
+		published.set(BOB, await publishedBy(bob));
+		await trust.identityOf(BOB);
+		published.set(BOB, await publishedBy(server));
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, await served(server)),
+			'identity of the owner was refused'
+		);
+		expect(remembered()).toBeUndefined();
+	});
+
+	it('passes on a failed read of the identity of the owner', async () => {
+		const failing = createKeyTrust({
+			fetchPublished: async () => {
+				throw new Error('network');
+			},
+			storage: () => null
+		});
+		await expect(failing.checkOwnershipKey(ORG_ID, await served(bob))).rejects.toThrow('network');
+	});
+
+	// Design test 7: an owner change without the transfer statements.
+	it('refuses another owner address than the one it remembers', async () => {
+		published.set(BOB, await publishedBy(bob));
+		await trust.checkOwnershipKey(ORG_ID, await served(bob));
+		const before = remembered();
+
+		// The server names another person as the owner, with a statement that verifies.
+		const eve = await person(EVE);
+		published.set(EVE, await publishedBy(eve, EVE));
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, await served(eve, { owner: EVE })),
+			'without a statement of the transfer'
+		);
+		expect(remembered()).toBe(before);
+	});
+
+	it('refuses another Master key for the owner it remembers', async () => {
+		published.set(BOB, await publishedBy(bob));
+		await trust.checkOwnershipKey(ORG_ID, await served(bob));
+		const before = remembered();
+
+		// The server serves another identity for the same address. The pin refuses it.
+		published.set(BOB, await publishedBy(server));
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, await served(server)),
+			'identity of the owner was refused'
+		);
+		// Also when the user accepted the new identity of that person: the owner of the
+		// organization is remembered separately, and no transfer statement leads to it.
+		trust.acceptIdentity(BOB, server.master.getFingerprint());
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, await served(server)),
+			'without a statement of the transfer'
+		);
+		expect(remembered()).toBe(before);
+	});
+
+	it('still checks when the owner cannot be remembered, and reads a damaged entry as none', async () => {
+		published.set(BOB, await publishedBy(bob));
+		storageBlocked = true;
+		await expect(trust.checkOwnershipKey(ORG_ID, await served(bob))).resolves.toBeTruthy();
+		await refused(
+			trust.checkOwnershipKey(ORG_ID, await served(bob, { ref: OTHER_ORG })),
+			'another organization'
+		);
+		expect(trust.rememberedOrgOwner(ORG_ID)).toBeNull();
+		storageBlocked = false;
+
+		for (const damaged of ['not json', '{}', JSON.stringify({ address: BOB, fingerprint: 7 })]) {
+			pins.set(ORG_OWNER_PREFIX + ORG_ID, damaged);
+			expect(trust.rememberedOrgOwner(ORG_ID)).toBeNull();
+		}
+	});
+
+	it('accepts no change of owner while transfer statements do not exist', () => {
+		const a = { address: BOB, fingerprint: 'aa' };
+		expect(ownerChangeAccepted(a, { address: EVE, fingerprint: 'bb' })).toBe(false);
+		expect(ownerChangeAccepted(a, a, [])).toBe(false);
+	});
+
+	it('says in the language of the user that nothing was changed', () => {
+		const err = new OwnershipKeyError('why');
+		expect(err.name).toBe('OwnershipKeyError');
+		expect(err.message).toContain('could not be verified');
+		expect(err.message).toContain('Nothing was changed');
+		expect(err.detail).toBe('why');
 	});
 });
 

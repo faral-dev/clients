@@ -10,17 +10,20 @@
 import {
 	createKeyTrust,
 	KeyTrustError,
+	OwnershipKeyError,
 	type OrgKeyCertification,
 	type PublishedKeys,
-	type ResourceKeyRef
+	type ResourceKeyRef,
+	type ServedOwnershipKey
 } from '@faral/keys/trust';
+import { trustStoreOwnerOf } from '@faral/keys/trust-store';
 import { lookupSafetyCode, type SafetyCodeResult } from '@faral/keys/safety-code';
 import { api } from '$lib/api.js';
 import { vault } from './vault.svelte.js';
 import { reporting } from './trust-notice.svelte.js';
 import { trustStorage, trustStoreReady } from './trust-store.js';
 
-export { KeyTrustError };
+export { KeyTrustError, OwnershipKeyError };
 
 const trust = createKeyTrust({
 	async fetchPublished(email) {
@@ -116,4 +119,28 @@ export async function checkWrappingTargets(
 	targets: { email: string; wrapping_public_key: string }[]
 ): Promise<void> {
 	await Promise.all(targets.map((t) => checkPeerWrappingKey(t.email, t.wrapping_public_key)));
+}
+
+/**
+ * Check the ownership key that the server shows for an organization, before the new
+ * organization key is encrypted to it. The owner's statement about the key must verify
+ * against the owner's identity, and the owner must be the one this account remembers for the
+ * organization: the first check remembers the owner, in the trust store that the account
+ * keeps. Throws OwnershipKeyError when the key must not be used; the caller then sends
+ * nothing.
+ */
+export async function checkOwnershipKey(
+	orgId: string,
+	served: ServedOwnershipKey
+): Promise<{ fingerprint: string }> {
+	await trustStoreReady();
+	// The account that is signed in is checked with its own Master key, which is in hand.
+	const own = trustStoreOwnerOf(vault.privateKey);
+	return trust.checkOwnershipKey(
+		orgId,
+		served,
+		own && vault.privateKey
+			? { address: own.address, masterPublicKey: vault.privateKey.toPublic() }
+			: null
+	);
 }

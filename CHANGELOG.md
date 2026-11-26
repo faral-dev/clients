@@ -3,6 +3,28 @@
 What changed in each release of the Faral web clients. Each release is one commit in this
 repository, with a tag of the same name. A security fix is described here after it is live.
 
+## v0.1.2 (2026-11-25)
+
+- **Chat.** A message that reaches the app without encryption now shows the mark "Not
+  encrypted". Before, it looked like any other message. The server now refuses such a
+  message, and it refuses an edit of a message, because an edit could only be stored as
+  readable text. System notices (for example about a call) are the only readable messages.
+- **Chat.** The list of your threads and a thread that is open after a page refresh are now
+  decrypted like every other message.
+- **Sign-up.** When the mail service cannot prepare the mailbox of a new account, no account
+  is made, and the page says so in your language.
+- **Admin portal: organization recovery phrase.** The owner of an organization can make a
+  phrase of 24 words, test it, and replace it. The phrase opens a key that holds a copy of
+  the organization key. It is made in the browser; the server stores a wrapped key and the
+  hash of a proof, never the phrase. Nothing uses the phrase yet: recovery with it comes in
+  a later release. A notice advises a phrase and a second administrator while one person
+  holds the organization key.
+- **Admin portal: the phrase stays valid.** When an administrator replaces the organization
+  key, the browser also encrypts the new key to the key of the phrase, and the server
+  refuses a replacement that does not bring that copy. Before it makes the copy, the browser
+  checks that the owner it knows signed for the key of the phrase. It remembers the owner
+  and refuses another one.
+
 ## v0.1.1 (2026-11-25)
 
 - **Font.** The apps use Hanken Grotesk in place of Switzer. Hanken Grotesk is under the SIL

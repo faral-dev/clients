@@ -49,7 +49,13 @@ export const WRAP_PURPOSE = {
 	/** A 32-byte key for one item or one store. `ref` is its content reference. */
 	itemKey: { code: 6, name: 'item-key' },
 	/** The account's trust store: the identities it has pinned for other people. */
-	trustStore: { code: 7, name: 'trust-store' }
+	trustStore: { code: 7, name: 'trust-store' },
+	/**
+	 * The private part of an organization's ownership key (armored), under the wrap key of the
+	 * organization recovery phrase. `owner` is the sign-in address of the organization's owner
+	 * and `ref` the organization id. It is never wrapped under an account root.
+	 */
+	ownershipKey: { code: 8, name: 'ownership-key' }
 } as const;
 
 export type WrapPurpose = (typeof WRAP_PURPOSE)[keyof typeof WRAP_PURPOSE];
@@ -118,6 +124,9 @@ export async function deriveWrapKey(root: Uint8Array, purpose: WrapPurpose): Pro
 		purpose.code === WRAP_PURPOSE.rootRecovery.code
 	) {
 		throw new Error('The root secret is wrapped under a password or phrase key, not under itself');
+	}
+	if (purpose.code === WRAP_PURPOSE.ownershipKey.code) {
+		throw new Error('An ownership key is wrapped under a phrase key, not under an account root');
 	}
 	const ikm = await crypto.subtle.importKey('raw', bytes(root), 'HKDF', false, ['deriveKey']);
 	return crypto.subtle.deriveKey(

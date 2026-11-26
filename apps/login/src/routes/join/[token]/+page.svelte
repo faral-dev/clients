@@ -13,6 +13,7 @@
 	import AuthShell from '$lib/components/AuthShell.svelte';
 	import { appUrl } from '$lib/app-url.js';
 	import {
+		registrationErrorKey,
 		checkInviteOrgKey,
 		inviteLinkFingerprint,
 		InviteKeyMismatchError,
@@ -225,9 +226,11 @@
 					? $i18nText('join.orgKeyMismatch')
 					: e instanceof InviteLinkIncompleteError
 						? $i18nText('join.orgKeyNotInLink')
-						: e instanceof Error
-							? e.message
-							: $i18nText('login.routes.join.token.page.svelte.91c8b22707');
+						: registrationErrorKey(e)
+							? $i18nText(registrationErrorKey(e)!)
+							: e instanceof Error
+								? e.message
+								: $i18nText('login.routes.join.token.page.svelte.91c8b22707');
 			statusText = '';
 		} finally {
 			submitting = false;

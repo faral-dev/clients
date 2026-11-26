@@ -278,3 +278,18 @@ describe("the first owner's copy of the organization key", () => {
 		).rejects.toThrow('This invitation is incomplete');
 	});
 });
+
+describe('registrationErrorKey', () => {
+	it('names the sentence for a mailbox that could not be prepared', async () => {
+		const { registrationErrorKey } = await import('./join-keys.js');
+		expect(registrationErrorKey(new Error('mail service is not ready'))).toBe(
+			'join.mailServiceNotReady'
+		);
+	});
+
+	it('names nothing for another failure', async () => {
+		const { registrationErrorKey } = await import('./join-keys.js');
+		expect(registrationErrorKey(new Error('user already exists'))).toBeNull();
+		expect(registrationErrorKey('mail service is not ready')).toBeNull();
+	});
+});

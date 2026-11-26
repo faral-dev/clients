@@ -7,6 +7,7 @@
 	import { presence } from '$lib/stores/presence.svelte.js';
 	import Avatar from '$lib/components/Avatar.svelte';
 	import ChatComposer from './ChatComposer.svelte';
+	import UnencryptedMark from './UnencryptedMark.svelte';
 	import { isHTML, sanitize, formatTime } from '$lib/utils/chat-formatting.js';
 
 	let repliesContainer: HTMLDivElement | undefined = $state();
@@ -89,6 +90,7 @@
 							<span class="text-[11px]" style="color: var(--color-text-tertiary);">
 								{formatTime(chat.threadParent.created_at)}
 							</span>
+							{#if chat.threadParent.unencrypted}<UnencryptedMark />{/if}
 						</div>
 						{#if isHTML(chat.threadParent.content)}
 							<div
@@ -160,6 +162,7 @@
 										>{$i18nText('web.routes.chat.ThreadPanel.svelte.d20964eaed')}</span
 									>
 								{/if}
+								{#if reply.unencrypted}<UnencryptedMark />{/if}
 							</div>
 							{#if isHTML(reply.content)}
 								<div

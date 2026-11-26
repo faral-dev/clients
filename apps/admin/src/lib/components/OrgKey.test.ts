@@ -39,6 +39,10 @@ vi.mock('$lib/crypto/org-rotation.js', () => ({
 	departingKeyHolders: () => ['left@acme.test']
 }));
 vi.mock('$lib/crypto/vault.svelte.js', () => ({ vault: { unlocked: true } }));
+// The status of the recovery phrase is read again after a replacement; it has its own tests.
+vi.mock('$lib/stores/org-ownership.svelte.js', () => ({
+	orgOwnership: { refresh: vi.fn(async () => {}) }
+}));
 vi.mock('$lib/crypto/org-certify.js', () => ({
 	certifyOrgKey: h.certifyOrgKey,
 	storeMailboxStatements: h.storeMailboxStatements
@@ -269,6 +273,33 @@ it('does not vouch for a key the server did not accept', async () => {
 	await vi.waitFor(() => expect(text()).toContain('the rotation bundle is out of date'));
 	expect(h.certifyOrgKey).not.toHaveBeenCalled();
 });
+
+// The ownership key that the server showed did not pass its check: the browser stops before a
+// new key exists, and the administrator reads why in their own language.
+it.each([
+	['en', 'The ownership key of the organization could not be verified'],
+	['nl-NL', 'De eigendomssleutel van de organisatie kon niet worden gecontroleerd'],
+	['de-DE', 'Der Eigentumsschlüssel der Organisation konnte nicht überprüft werden']
+] as const)(
+	'says that nothing was changed when the ownership key is refused (%s)',
+	async (locale, sentence) => {
+		const { OwnershipKeyError } = await import('@faral/keys/trust');
+		await openRotation();
+		setLocale(locale);
+		await tick();
+		h.buildOrgRotation.mockImplementation(async () => {
+			throw new OwnershipKeyError('the owner changed');
+		});
+		(document.querySelector('.org-confirm button.btn--primary') as HTMLButtonElement).click();
+
+		await vi.waitFor(() => expect(document.querySelector('.msg--error')).not.toBeNull());
+		expect(document.querySelector('.msg--error')!.textContent).toContain(sentence);
+		expect(text()).not.toContain('the owner changed');
+		expect(h.rotateOrgKey).not.toHaveBeenCalled();
+		expect(h.certifyOrgKey).not.toHaveBeenCalled();
+		expect(h.rekeySharedResources).not.toHaveBeenCalled();
+	}
+);
 
 for (const failed of [0, 1, 2]) {
 	it(`preserves the mailbox-warning condition in Dutch with ${failed} failures`, async () => {

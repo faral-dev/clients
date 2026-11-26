@@ -5,6 +5,7 @@
 	import { chat } from '$lib/stores/chat.svelte.js';
 	import { auth } from '$lib/stores/auth.svelte.js';
 	import ChatComposer from './ChatComposer.svelte';
+	import UnencryptedMark from './UnencryptedMark.svelte';
 	import { isHTML, sanitize, formatTime } from '$lib/utils/chat-formatting.js';
 	import * as chatApi from '$lib/api/chat.js';
 
@@ -102,6 +103,9 @@
 							<span class="text-[9px] text-white/40">
 								{formatTime(msg.created_at)}
 							</span>
+							{#if msg.unencrypted}
+								<span class="text-white/80"><UnencryptedMark /></span>
+							{/if}
 						</div>
 						{#if isHTML(msg.content)}
 							<div class="call-chat-body break-words text-xs leading-relaxed text-white/70">

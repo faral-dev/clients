@@ -11,6 +11,7 @@
 	import Avatar from '$lib/components/Avatar.svelte';
 	import ChatComposer from './ChatComposer.svelte';
 	import ThreadPanel from './ThreadPanel.svelte';
+	import UnencryptedMark from './UnencryptedMark.svelte';
 	import {
 		isHTML,
 		sanitize,
@@ -252,6 +253,7 @@
 					$i18nText('web.routes.chat.page.svelte.33a1845a3f')}
 			</span>
 			{#if parent}
+				{#if parent.unencrypted}<UnencryptedMark compact />{/if}
 				<span class="max-w-[200px] truncate">{stripHtml(parent.content)}</span>
 			{/if}
 		</button>
@@ -623,6 +625,7 @@
 														>{$i18nText('web.routes.chat.page.svelte.190e4937df')}</span
 													>
 												{/if}
+												{#if firstMsg.unencrypted}<UnencryptedMark />{/if}
 											</div>
 											{#if isHTML(firstMsg.content)}
 												<div
@@ -661,6 +664,7 @@
 											<div class="min-w-0 flex-1">
 												{@render replyIndicator(msg)}
 												{@render threadSourceBadge(msg)}
+												{#if msg.unencrypted}<div><UnencryptedMark /></div>{/if}
 												{#if isHTML(msg.content)}
 													<div
 														class="chat-msg-body break-words text-sm leading-[1.46]"
@@ -727,6 +731,7 @@
 					<span class="text-xs font-medium" style="color: var(--color-text-primary);">
 						{chat.replyingTo.sender_name || chat.replyingTo.sender_email}
 					</span>
+					{#if chat.replyingTo.unencrypted}<UnencryptedMark compact />{/if}
 					<span class="max-w-[300px] truncate text-xs" style="color: var(--color-text-tertiary);">
 						{stripHtml(chat.replyingTo.content)}
 					</span>

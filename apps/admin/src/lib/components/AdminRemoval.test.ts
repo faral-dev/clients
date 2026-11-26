@@ -231,6 +231,25 @@ it('says so and changes nothing when the key cannot be replaced', async () => {
 	expect(document.querySelector('[role="status"]')).toBeNull();
 });
 
+// The organization has a recovery phrase, and the ownership key that the server showed did not
+// pass its check. The replacement stopped before anything was sent.
+it('says that nothing was changed when the ownership key is refused', async () => {
+	const { OwnershipKeyError } = await import('@faral/keys/trust');
+	h.suspend.mockRejectedValue(refusal());
+	h.replace.mockRejectedValue(new OwnershipKeyError('the owner changed'));
+	await show();
+	button('Suspend')!.click();
+	await vi.waitFor(() => expect(dialog()).not.toBeNull());
+	button('Replace key and continue')!.click();
+	await vi.waitFor(() =>
+		expect(h.error).toHaveBeenCalledWith(
+			expect.stringContaining('The ownership key of the organization could not be verified')
+		)
+	);
+	expect(h.error.mock.calls[0][0]).toContain('Nothing was changed.');
+	expect(h.success).not.toHaveBeenCalled();
+});
+
 it('lets the person back out at the password step, and reports a plain failure as it is', async () => {
 	h.vault.unlocked = false;
 	h.suspend

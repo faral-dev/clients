@@ -55,6 +55,11 @@ export interface ChatMessage {
 	sender_name: string;
 	sender_email: string;
 	reply_count?: number;
+	/**
+	 * Set by the client, never sent by the server: this message is not a system notice and
+	 * the server had its text in readable form.
+	 */
+	unencrypted?: boolean;
 }
 
 export interface PendingInvite {
@@ -307,6 +312,11 @@ export interface ThreadSummary {
 	channel_id?: string;
 	dm_id?: string;
 	content: string;
+	encrypted_content?: string;
+	protocol_version?: number;
+	type?: string;
+	/** Set by the client: the server had this text in readable form. */
+	unencrypted?: boolean;
 	sender_name: string;
 	sender_email: string;
 	reply_count: number;
@@ -324,10 +334,6 @@ export function getThreadReplies(messageId: string): Promise<ThreadResponse> {
 }
 
 // Message operations
-export function editMessage(id: string, content: string): Promise<{ status: string }> {
-	return api.put<{ status: string }>(`/chat/messages/${encodeURIComponent(id)}`, { content });
-}
-
 export function deleteMessage(id: string): Promise<{ status: string }> {
 	return api.delete<{ status: string }>(`/chat/messages/${encodeURIComponent(id)}`);
 }

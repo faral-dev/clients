@@ -11,6 +11,7 @@ import { getOrgRotationBundle, rotateOrgKey } from '$lib/api/org-key.js';
 import { buildOrgRotation, type OrgRotationBundle } from './org-rotation.js';
 import { certifyOrgKey, storeMailboxStatements, type OrgCertifyOutcome } from './org-certify.js';
 import { rekeySharedResources, type RekeyOutcome } from './access.js';
+import { orgOwnership } from '$lib/stores/org-ownership.svelte.js';
 
 export interface OrgKeyReplaced {
 	counts: { admins: number; members: number; resourceVersions: number };
@@ -27,6 +28,10 @@ export interface OrgKeyReplaced {
  * wrapped again, this administrator vouches for the new key, and every shared mailbox and
  * calendar gets a new key, because whoever held the old organization key could open theirs.
  *
+ * An organization with a recovery phrase also gets a recovery copy of the new key, so the
+ * phrase stays valid. When the ownership key that the server shows cannot be verified,
+ * `buildOrgRotation` throws OwnershipKeyError and nothing is sent.
+ *
  * `exclude` names the people (user ids) the bundle was made without. The server refuses a
  * copy for any of them.
  */
@@ -40,6 +45,9 @@ export async function replaceOrgKey(
 		orgName
 	);
 	await rotateOrgKey(exclude.length ? { ...payload, exclude } : payload);
+	// The recovery copy moved with the key. What the portal shows about the recovery phrase
+	// is read again; a reading that fails changes nothing here.
+	void orgOwnership.refresh();
 	// The key was made in this browser, so this is the moment to vouch for it.
 	const certified = await certifyOrgKey(bundle.org_id, payload.public_key);
 	const rekeyed = await rekeySharedResources(bundle.org_id);

@@ -138,3 +138,14 @@ export function newAccountCertifications(opts: {
 		]
 	});
 }
+
+/**
+ * The catalog key for a refusal of the registration that the server names in fixed words, or
+ * null for any other failure. The page shows the translated sentence, not the server's words.
+ */
+export function registrationErrorKey(error: unknown): 'join.mailServiceNotReady' | null {
+	if (error instanceof Error && error.message === 'mail service is not ready') {
+		return 'join.mailServiceNotReady';
+	}
+	return null;
+}
